@@ -27,19 +27,19 @@ An interactive studio for building mathematical intuition, focused on the mathem
    - *empirical finding*
    - *hypothesis*
    - *possible explanation*
-4. **No fake controls.** Modules that are not built yet are listed as **planned**, together with their intended scope. They are never presented as working.
+4. **No fake controls.** Every listed module is implemented. If a module is ever added before it works, it is labelled **planned** with its intended scope and never presented as working.
 
 ## What is implemented
 
 | Studio | Route | Modules |
 | --- | --- | --- |
-| Machine Learning Lab | `/machine-learning` | Gradient Descent landscape (5 objectives, momentum, stability analysis, 3D surface), Matrix Transformation & SVD, PCA Dimension Studio, Regression (OLS/QR, polynomial degree, GD fit, Monte-Carlo bias–variance), Regularization & Constraint Lab (ridge/lasso paths, KKT check) |
+| Machine Learning Lab | `/machine-learning` | Gradient Descent landscape (5 objectives, momentum, stability analysis, 3D surface), Matrix Transformation & SVD, PCA Dimension Studio, Regression (OLS/QR, polynomial degree, GD fit, Monte-Carlo bias–variance), Regularization & Constraint Lab (ridge/lasso paths, KKT check), Classification World (k-NN, logistic regression, decision trees, Gaussian naive Bayes, linear SVM with polynomial/RBF feature maps, train/test split), Clustering Garden (k-means step by step, k-means++ vs random restarts, hierarchical dendrograms with Rand index), Neural Network Studio (MLP trained by backprop, forward/backward diagram, per-layer gradient norms, hidden-unit maps), Generalization Lab (k-fold CV, leakage demo on pure noise, covariate shift), High-Dimensional World (distance concentration, ball/cube volume, k-NN with noise dimensions and scaling) |
 | CPSC 340 path | `/machine-learning/path` | 6 stages, 27 concepts. Each concept covers why it matters, misconceptions, failure modes and a transfer question, and links to its experiment |
 | Foundations | `/foundations` | Dot product & projection, Taylor approximation, Central Limit Theorem |
 | Equation Studio | `/equations` | Explicit, parametric and polar plotting with auto-detected sliders and a safe expression evaluator |
-| Art Gallery | `/art` | Fourier epicycles (draw your own shape), Lissajous curves with optional sonification, Lorenz attractor (RK4, sensitivity to initial conditions), flow field |
+| Art Gallery | `/art` | Fourier epicycles (draw your own shape), Lissajous curves with optional sonification, Lorenz attractor (RK4, sensitivity to initial conditions), flow field, Chaos Garden (Hamiltonian double pendulum with symplectic vs RK4 energy error, logistic-map bifurcations, cobweb and Lyapunov exponent), Infinite Worlds (Mandelbrot/Julia click-to-zoom, fractal trees), Emergence Lab (Game of Life with rule variants and period detection, boids with polarisation, Gray–Scott reaction–diffusion) |
 | Research Playground | `/research` | Optimization Race (GD vs momentum on paired random starts), Regularization Battle (OLS / ridge / lasso on identical splits, λ sensitivity). Both export results as CSV and JSON |
-| Composer | `/composer` | Up to 4 layers of parametric curves, keyframed parameters and transforms, timeline scrub/loop, PNG/WebM export, save to Library |
+| Composer | `/composer` | Up to 4 layers of parametric curves; timeline of keyframe segments (own window, easing, chained segments per target); scrub/loop; optional Web Audio sonification (one voice per layer, pen height → pitch, position → pan); PNG/WebM export; save to Library |
 | Knowledge Map | `/knowledge-map` | 67 concepts and 82 typed relations (prerequisite, builds-on, applies, related) laid out with d3-force. Search, filters, implemented/planned status, progress marks, `?focus=<id>` |
 | Library | `/library` | Saved experiments (exact parameters, reopen with `?load=`), notes, hypotheses, versioned JSON export and import |
 
@@ -93,7 +93,7 @@ Requires Node.js 20+.
 ```bash
 npm install
 npm run dev          # http://localhost:3000
-npm test             # 130 mathematical / integrity tests (Vitest)
+npm test             # 180 mathematical / integrity tests (Vitest)
 npm run lint
 npm run typecheck
 npm run build && npm start
@@ -134,16 +134,6 @@ The app is fully static (every route is prerendered).
 - WebM recording depends on browser support for `MediaRecorder` and `canvas.captureStream`. The button is hidden where they are unsupported.
 - Saved items live in one browser's `localStorage`. Use Library → Export JSON to back up or move them.
 
-## Planned extensions
+## Possible extensions
 
-These are listed in the app with their scope and are not implemented yet:
-
-- Classification (k-NN, logistic regression, SVM)
-- Clustering (k-means, GMM)
-- Neural networks and backpropagation
-- Generalization and cross-validation
-- High-dimensional geometry
-- Double pendulum and logistic map
-- Fractals
-- Emergence (Game of Life, boids, reaction–diffusion)
-- Richer composer sonification
+Everything listed in the app is implemented. Ideas for later, not started: Gaussian mixture models (EM), convolutional networks, recommender systems, and a richer composer audio engine (envelopes and scales).

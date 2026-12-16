@@ -87,7 +87,14 @@ export interface Keyframe {
   target: string;
   from: number;
   to: number;
+  /** Window on the timeline as fractions of the duration (defaults 0 and 1). */
+  start?: number;
+  end?: number;
+  easing?: Easing;
 }
+
+export type Easing = "smooth" | "linear" | "in" | "out" | "hold";
+export const EASINGS: Easing[] = ["smooth", "linear", "in", "out", "hold"];
 
 export interface Layer {
   id: string;
@@ -118,16 +125,50 @@ export function ease(u: number): number {
   return x * x * (3 - 2 * x);
 }
 
-/** Resolve a layer at timeline position u ∈ [0, 1]: apply every keyframe. */
+export function applyEasing(e: Easing | undefined, u: number): number {
+  const x = Math.min(1, Math.max(0, u));
+  switch (e ?? "smooth") {
+    case "linear":
+      return x;
+    case "in":
+      return x * x;
+    case "out":
+      return 1 - (1 - x) * (1 - x);
+    case "hold":
+      return x < 1 ? 0 : 1;
+    default:
+      return ease(x);
+  }
+}
+
+/** Value of one keyframe at timeline position u: `from` before its window, `to` after it. */
+export function keyframeValue(k: Keyframe, u: number): number {
+  const a = k.start ?? 0;
+  const b = k.end ?? 1;
+  const local = b > a ? (u - a) / (b - a) : u >= a ? 1 : 0;
+  return k.from + (k.to - k.from) * applyEasing(k.easing, local);
+}
+
+/**
+ * Resolve a layer at timeline position u ∈ [0, 1].
+ * Several keyframes may animate the same target as consecutive segments: the active one is
+ * the segment whose window contains u; before the first window its `from` applies, and
+ * between or after windows the most recently finished segment holds its `to`.
+ */
 export function resolveLayer(layer: Layer, u: number): Layer {
   const params = { ...layer.params };
   let { scale, rotation, opacity } = layer;
-  for (const k of layer.keyframes) {
-    const v = k.from + (k.to - k.from) * ease(u);
-    if (k.target === "scale") scale = v;
-    else if (k.target === "rotation") rotation = v;
-    else if (k.target === "opacity") opacity = v;
-    else if (k.target in params) params[k.target] = v;
+  const byTarget = new Map<string, Keyframe[]>();
+  for (const k of layer.keyframes) byTarget.set(k.target, [...(byTarget.get(k.target) ?? []), k]);
+  for (const [target, ks] of byTarget) {
+    const sorted = [...ks].sort((x, y) => (x.start ?? 0) - (y.start ?? 0));
+    let k = sorted[0];
+    for (const c of sorted) if ((c.start ?? 0) <= u) k = c;
+    const v = keyframeValue(k, u);
+    if (target === "scale") scale = v;
+    else if (target === "rotation") rotation = v;
+    else if (target === "opacity") opacity = v;
+    else if (target in params) params[target] = v;
   }
   return { ...layer, params, scale, rotation, opacity };
 }
@@ -150,4 +191,21 @@ export function isComposition(x: unknown): x is Composition {
   if (!x || typeof x !== "object") return false;
   const c = x as Composition;
   return c.version === 1 && typeof c.duration === "number" && Array.isArray(c.layers) && c.layers.every((l) => l && l.generator in GENERATORS && typeof l.params === "object");
+}
+
+/**
+ * Sonification mapping (a design choice, not an inherent meaning): a pen travels along the
+ * resolved curve; its height sets pitch (two octaves around 440 Hz), its horizontal position
+ * sets stereo pan, and the layer's opacity sets loudness.
+ */
+export function sonifyLayer(layer: Layer, penU: number): { freq: number; pan: number; level: number; x: number; y: number } {
+  const g = GENERATORS[layer.generator];
+  const sMax = g.sMax(layer.params);
+  const [px, py] = g.point(sMax * (((penU % 1) + 1) % 1), layer.params);
+  const c = Math.cos(layer.rotation);
+  const s = Math.sin(layer.rotation);
+  const x = layer.scale * (c * px - s * py);
+  const y = layer.scale * (s * px + c * py);
+  const yc = Math.max(-1, Math.min(1, y));
+  return { freq: 440 * Math.pow(2, yc), pan: Math.max(-1, Math.min(1, x)), level: Math.max(0, Math.min(1, layer.opacity)), x, y };
 }

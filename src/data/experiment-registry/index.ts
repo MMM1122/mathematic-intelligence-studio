@@ -85,14 +85,14 @@ export const EXPERIMENTS: ExperimentMeta[] = [
     prerequisites: ["least-squares", "norms", "gradient"],
     publicLectures: ["Regularization", "More Regularization", "Feature Selection"],
   },
-  // ---------- Planned ML modules ----------
+  // ---------- Beyond regression ----------
   {
     id: "classification",
     studio: ML,
-    status: "planned",
+    status: "available",
     title: { en: "Classification World", zh: "分类世界 Classification" },
     tagline: { en: "Decision boundaries from neighbours, probabilities, trees and margins.", zh: "来自近邻、概率、决策树与间隔的决策边界。" },
-    group: { en: "5 · Planned modules", zh: "5 · 计划中的模块" },
+    group: { en: "5 · Beyond regression", zh: "5 · 回归之外" },
     concepts: ["knn", "logistic-regression", "decision-trees", "naive-bayes", "svm", "kernels"],
     prerequisites: ["mle", "gradient-descent", "norms"],
     plannedScope: [
@@ -107,10 +107,10 @@ export const EXPERIMENTS: ExperimentMeta[] = [
   {
     id: "clustering",
     studio: ML,
-    status: "planned",
+    status: "available",
     title: { en: "Clustering Garden", zh: "聚类花园 Clustering" },
     tagline: { en: "K-means as alternating minimisation, and its local optima.", zh: "K-means 作为交替最小化及其局部最优。" },
-    group: { en: "5 · Planned modules", zh: "5 · 计划中的模块" },
+    group: { en: "5 · Beyond regression", zh: "5 · 回归之外" },
     concepts: ["kmeans"],
     prerequisites: ["norms"],
     plannedScope: [
@@ -123,10 +123,10 @@ export const EXPERIMENTS: ExperimentMeta[] = [
   {
     id: "neural-networks",
     studio: ML,
-    status: "planned",
+    status: "available",
     title: { en: "Neural Network Studio", zh: "神经网络工作室 Neural Networks" },
     tagline: { en: "Forward propagation, computational graphs and backpropagation.", zh: "前向传播、计算图与反向传播。" },
-    group: { en: "5 · Planned modules", zh: "5 · 计划中的模块" },
+    group: { en: "5 · Beyond regression", zh: "5 · 回归之外" },
     concepts: ["backpropagation", "neural-networks", "computational-graph"],
     prerequisites: ["chain-rule", "gradient-descent"],
     plannedScope: [
@@ -140,10 +140,10 @@ export const EXPERIMENTS: ExperimentMeta[] = [
   {
     id: "generalization",
     studio: ML,
-    status: "planned",
+    status: "available",
     title: { en: "Generalization Lab", zh: "泛化实验室 Generalization" },
     tagline: { en: "Cross-validation, leakage and distribution shift.", zh: "交叉验证、数据泄漏与分布偏移。" },
-    group: { en: "5 · Planned modules", zh: "5 · 计划中的模块" },
+    group: { en: "5 · Beyond regression", zh: "5 · 回归之外" },
     concepts: ["cross-validation"],
     prerequisites: ["overfitting", "bias-variance"],
     plannedScope: [
@@ -156,10 +156,10 @@ export const EXPERIMENTS: ExperimentMeta[] = [
   {
     id: "high-dimensional",
     studio: ML,
-    status: "planned",
+    status: "available",
     title: { en: "High-Dimensional World", zh: "高维世界 High Dimensions" },
     tagline: { en: "Distance concentration and the curse of dimensionality.", zh: "距离集中与维度灾难。" },
-    group: { en: "5 · Planned modules", zh: "5 · 计划中的模块" },
+    group: { en: "5 · Beyond regression", zh: "5 · 回归之外" },
     concepts: ["curse-of-dimensionality"],
     prerequisites: ["norms"],
     plannedScope: [
@@ -242,7 +242,7 @@ export const EXPERIMENTS: ExperimentMeta[] = [
   {
     id: "chaos-garden",
     studio: "art",
-    status: "planned",
+    status: "available",
     title: { en: "Chaos Garden: Double Pendulum & Logistic Map", zh: "混沌花园：双摆与 Logistic 映射" },
     tagline: { en: "Bifurcations and chaotic pendulums.", zh: "分岔与混沌摆。" },
     group: { en: "Chaos garden", zh: "混沌花园" },
@@ -253,7 +253,7 @@ export const EXPERIMENTS: ExperimentMeta[] = [
   {
     id: "infinite-worlds",
     studio: "art",
-    status: "planned",
+    status: "available",
     title: { en: "Infinite Worlds: Fractals", zh: "无限世界：分形" },
     tagline: { en: "Mandelbrot, Julia sets and recursive trees.", zh: "Mandelbrot 集、Julia 集与递归树。" },
     group: { en: "Flow & emergence", zh: "流动与涌现" },
@@ -264,7 +264,7 @@ export const EXPERIMENTS: ExperimentMeta[] = [
   {
     id: "emergence",
     studio: "art",
-    status: "planned",
+    status: "available",
     title: { en: "Emergence Lab", zh: "涌现实验室" },
     tagline: { en: "Game of Life, boids and reaction–diffusion.", zh: "生命游戏、群体行为与反应扩散。" },
     group: { en: "Flow & emergence", zh: "流动与涌现" },

@@ -1,12 +1,13 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useT } from "@/i18n";
 import { Btn, Note, Section, Select, Slider, Toggle } from "@/components/controls";
 import { Tex } from "@/components/learning/Tex";
 import { ExperimentControls, loadSavedParams, useSpaceToPlay } from "@/components/studio/ExperimentControls";
 import { useCanvas, usePlayback } from "@/components/visualizations/useCanvas";
 import { polyline, readPalette, withAlpha } from "@/lib/renderers/canvas";
-import { GENERATORS, defaultParams, isComposition, resolveLayer, sampleLayer, type Composition, type GeneratorId, type Keyframe, type Layer } from "@/lib/composer/generators";
+import { EASINGS, GENERATORS, defaultParams, isComposition, resolveLayer, sampleLayer, sonifyLayer, type Composition, type Easing, type GeneratorId, type Keyframe, type Layer } from "@/lib/composer/generators";
+import { Sonifier } from "@/lib/audio/sonify";
 import { fmt } from "@/lib/math/numeric";
 
 const COLORS: Layer["color"][] = ["gold", "sage", "c2", "c3", "c5", "ink"];
@@ -33,6 +34,8 @@ const TRANSFORM_TARGETS = [
   { key: "opacity", label: "opacity", min: 0, max: 1 },
 ];
 
+const fmtNum = (x: number) => Math.round(x * 10) / 10;
+
 export default function ComposerClient() {
   const t = useT();
   const [comp, setComp] = useState<Composition>(() => {
@@ -43,9 +46,37 @@ export default function ComposerClient() {
   const [loop, setLoop] = useState(true);
   const [selId, setSelId] = useState(comp.layers[0]?.id ?? "");
   const [showGrid, setShowGrid] = useState(false);
+  const [sound, setSound] = useState(false);
+  const [volume, setVolume] = useState(0.5);
+  const [penRate, setPenRate] = useState(0.25); // traversals of each curve per second
+  const sonifier = useRef<Sonifier | null>(null);
   const centerRef = useRef<HTMLDivElement>(null);
   const u = comp.duration > 0 ? Math.min(1, time / comp.duration) : 0;
   const sel = comp.layers.find((l) => l.id === selId) ?? comp.layers[0];
+  const resolved = comp.layers.map((l) => resolveLayer(l, u));
+  const pens = sound ? resolved.map((L) => sonifyLayer(L, time * penRate)) : [];
+
+  useEffect(() => {
+    const s = sonifier.current;
+    if (!sound || !s) return;
+    pens.forEach((v, i) => s.set(i, v.freq, v.pan, v.level));
+    for (let i = pens.length; i < MAX_LAYERS; i++) s.set(i, 220, 0, 0);
+  });
+  useEffect(() => () => void sonifier.current?.stop(), []);
+  useEffect(() => sonifier.current?.setVolume(volume), [volume]);
+
+  const toggleSound = async () => {
+    if (sound) {
+      setSound(false);
+      await sonifier.current?.stop();
+      sonifier.current = null;
+      return;
+    }
+    const s = new Sonifier();
+    await s.start(MAX_LAYERS, volume); // inside a click handler: allowed by autoplay policies
+    sonifier.current = s;
+    setSound(true);
+  };
 
   const pb = usePlayback((n) => {
     let stop = false;
@@ -79,14 +110,23 @@ export default function ComposerClient() {
         ctx.stroke();
       }
     }
-    for (const base of comp.layers) {
-      const L = resolveLayer(base, u);
+    for (const L of resolved) {
       const col = pal[L.color];
       const pts = sampleLayer(L).map(([x, y]) => [cx + x * R, cy - y * R] as [number, number]);
       ctx.globalAlpha = Math.max(0, Math.min(1, L.opacity));
       polyline(ctx, pts, col.startsWith("#") ? col : withAlpha("#d6b77a", 1), L.lineWidth);
       ctx.globalAlpha = 1;
     }
+    pens.forEach((v, i) => {
+      const col = pal[resolved[i].color];
+      ctx.fillStyle = col;
+      ctx.strokeStyle = pal.bg;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx + v.x * R, cy - v.y * R, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
   });
 
   const addKeyframe = (l: Layer) => {
@@ -128,7 +168,9 @@ export default function ComposerClient() {
               <div key={l.id} className="flex items-center gap-3 text-[11px]">
                 <span className="w-24 truncate font-mono text-muted">{t(GENERATORS[l.generator].name).split(" ")[0]}</span>
                 <div className="relative h-3 flex-1 bg-surface">
-                  {l.keyframes.length > 0 && <div className="absolute inset-y-0 left-0 right-0 opacity-40" style={{ background: `var(--${l.color === "ink" ? "ink" : l.color})` }} />}
+                  {l.keyframes.map((k, j) => (
+                    <div key={j} title={`${k.target}: ${fmt(k.from, 3)} → ${fmt(k.to, 3)}`} className="absolute opacity-50" style={{ left: `${(k.start ?? 0) * 100}%`, width: `${((k.end ?? 1) - (k.start ?? 0)) * 100}%`, top: `${(j % 3) * 33}%`, height: "33%", background: `var(--${l.color})` }} />
+                  ))}
                   <div className="absolute inset-y-0 w-px bg-ink" style={{ left: `${u * 100}%` }} />
                 </div>
                 <span className="w-28 font-mono text-muted">{l.keyframes.length ? l.keyframes.map((k) => k.target).join(", ") : t({ en: "static", zh: "静态" })}</span>
@@ -150,14 +192,19 @@ export default function ComposerClient() {
         <div className="px-4 py-4 lg:px-6">
           <Note>
             {t({
-              en: "Keyframes interpolate from the value at the start of the timeline to the value at the end with a smooth ease (3u² − 2u³). Saved compositions store every layer and keyframe and reopen from the Library.",
-              zh: "关键帧以平滑缓动 (3u² − 2u³) 从时间线起点的值插值到终点的值。保存的作品记录所有图层和关键帧，可从资料库重新打开。",
+              en: "Each keyframe is a segment on the timeline: it holds its start value before its window, eases to its end value inside it (smooth = 3u² − 2u³), and holds after it. Several segments can animate the same target in sequence. Saved compositions store every layer and keyframe and reopen from the Library.",
+              zh: "每个关键帧是时间线上的一段：窗口之前保持起始值，窗口内缓动到结束值（smooth = 3u² − 2u³），之后保持不变。多个片段可依次为同一目标设置动画。保存的作品记录所有图层和关键帧，可从资料库重新打开。",
             })}
           </Note>
         </div>
       </div>
 
       <aside className="border-line lg:max-h-[calc(100vh-56px)] lg:overflow-y-auto lg:border-l lg:sticky lg:top-14 lg:self-start">
+        <Section title={t({ en: "Sound (optional)", zh: "声音（可选）" })} aside={<Btn variant={sound ? "solid" : "outline"} onClick={toggleSound}>{sound ? t({ en: "Stop sound", zh: "停止声音" }) : t({ en: "Start sound", zh: "开启声音" })}</Btn>}>
+          <Slider label={t({ en: "Volume", zh: "音量" })} value={volume} min={0} max={1} step={0.01} onChange={setVolume} />
+          <Slider label={t({ en: "Pen speed (loops / s)", zh: "笔速（圈 / 秒）" })} value={penRate} min={0.02} max={1} step={0.01} onChange={setPenRate} />
+          <Note>{t({ en: "One sine voice per layer. A pen travels along each curve as the timeline plays: its height sets pitch (220–880 Hz), its left–right position sets stereo pan, and layer opacity sets loudness. This mapping is a design choice, not a meaning hidden in the curve. Sound never starts without your click.", zh: "每个图层一个正弦声部。时间线播放时，一支笔沿每条曲线移动：高度决定音高（220–880 Hz），左右位置决定声像，图层不透明度决定响度。这一映射是设计选择，并非曲线中隐藏的含义。没有你的点击，声音不会开始。" })}</Note>
+        </Section>
         <Section
           title={t({ en: "Layers", zh: "图层" })}
           aside={
@@ -231,8 +278,22 @@ export default function ComposerClient() {
                         ×
                       </Btn>
                     </div>
-                    <Slider label={t({ en: "at 0 s", zh: "0 秒时" })} value={k.from} min={mn} max={mx} step={st} onChange={(from) => setK({ from })} />
-                    <Slider label={`${t({ en: "at", zh: "在" })} ${comp.duration} s`} value={k.to} min={mn} max={mx} step={st} onChange={(to) => setK({ to })} />
+                    <Slider label={t({ en: "Window start (s)", zh: "窗口开始（秒）" })} value={fmtNum((k.start ?? 0) * comp.duration)} min={0} max={comp.duration} step={0.1} onChange={(v) => setK({ start: Math.min(v / comp.duration, k.end ?? 1) })} />
+                    <Slider label={t({ en: "Window end (s)", zh: "窗口结束（秒）" })} value={fmtNum((k.end ?? 1) * comp.duration)} min={0} max={comp.duration} step={0.1} onChange={(v) => setK({ end: Math.max(v / comp.duration, k.start ?? 0) })} />
+                    <Slider label={t({ en: "Start value", zh: "起始值" })} value={k.from} min={mn} max={mx} step={st} onChange={(from) => setK({ from })} />
+                    <Slider label={t({ en: "End value", zh: "结束值" })} value={k.to} min={mn} max={mx} step={st} onChange={(to) => setK({ to })} />
+                    <div className="flex items-end gap-2">
+                      <div className="flex-1">
+                        <Select label={t({ en: "Easing", zh: "缓动" })} value={k.easing ?? "smooth"} options={EASINGS.map((e) => ({ value: e, label: e }))} onChange={(easing: Easing) => setK({ easing })} />
+                      </div>
+                      <Btn
+                        title={t({ en: "Add a following segment for the same target", zh: "为同一目标添加后续片段" })}
+                        disabled={(k.end ?? 1) >= 1}
+                        onClick={() => updateLayer(sel.id, (l) => ({ ...l, keyframes: [...l.keyframes, { target: k.target, from: k.to, to: k.to, start: k.end ?? 1, end: 1, easing: k.easing }] }))}
+                      >
+                        + {t({ en: "Next segment", zh: "下一段" })}
+                      </Btn>
+                    </div>
                   </div>
                 );
               })}
