@@ -47,7 +47,7 @@ export const fractalContent: LearningContent = {
     { en: "The fractal tree draws a segment, then two shorter copies rotated by ±angle at its tip, recursively. With ratio $r$ the total length is $\\sum_d (2r)^d$, which diverges as depth grows whenever $r \\ge 1/2$.", zh: "分形树先画一段，再在末端画两段旋转 ±角度 的较短副本，递归进行。比例为 $r$ 时总长为 $\\sum_d (2r)^d$，当 $r \\ge 1/2$ 时随深度发散。" },
   ],
   math: [
-    { title: { en: "Escape criterion", zh: "逃逸判据" }, tex: "|z_n| > 2 \;\\Rightarrow\; |z_n| \\to \\infty \\quad (\\text{for } |c| \\le 2)" },
+    { title: { en: "Escape criterion", zh: "逃逸判据" }, tex: "|z_n| > 2 \\;\\Rightarrow\\; |z_n| \\to \\infty \\quad (\\text{for } |c| \\le 2)" },
     { title: { en: "Smooth iteration count", zh: "平滑迭代计数" }, tex: "\\nu = n + 1 - \\log_2\\log|z_n|", text: { en: "Removes the colour bands of the integer count; it is a colouring device, not a physical quantity.", zh: "去除整数计数造成的色带；这是着色技巧，不是物理量。" } },
     { title: { en: "Main cardioid", zh: "主心形区" }, tex: "c = \\frac{e^{i\\phi}}{2}\\Big(1 - \\frac{e^{i\\phi}}{2}\\Big)", text: { en: "Points inside it have an attracting fixed point, so they are exactly in the set.", zh: "其内部的点具有吸引不动点，因此严格属于该集合。" } },
   ],
@@ -66,5 +66,35 @@ for i in range(max_iter):
   experiment: [
     { kind: "predict", prompt: { en: "Zoom far into the boundary with 100 iterations, then raise it to 2000. What changes?", zh: "迭代 100 次时深度放大边界，再提高到 2000 次，会有什么变化？" }, answer: { en: "Many 'inside' points turn out to escape late, revealing finer filaments. The picture at a fixed limit is an approximation from outside.", zh: "许多“内部”点其实较晚逃逸，显出更细的丝状结构。固定上限下的图像是从外部的近似。" } },
     { kind: "what-if", prompt: { en: "Choose a Julia constant c inside the Mandelbrot set, then one just outside. How do the Julia sets differ?", zh: "选一个在 Mandelbrot 集内的 Julia 常数 c，再选一个刚好在外的，有何区别？" }, answer: { en: "For c in the Mandelbrot set the Julia set is connected; for c outside it breaks into disconnected dust (a theorem of Fatou and Julia).", zh: "c 在 Mandelbrot 集内时 Julia 集连通；在外时碎成不连通的“尘埃”（Fatou 与 Julia 的定理）。" } },
+  ],
+};
+
+export const emergenceContent: LearningContent = {
+  intuition: {
+    en: "No cell in the Game of Life knows what a glider is, no bird in a flock knows the flock's shape, and no molecule knows it is part of a spot. Each follows a short local rule, yet structure appears at a scale far larger than the rule can 'see'. That is emergence.",
+    zh: "生命游戏里没有哪个细胞知道什么是滑翔机，鸟群中没有哪只鸟知道整个鸟群的形状，也没有哪个分子知道自己属于一个斑点。每个个体只遵循简短的局部规则，却在远大于规则“视野”的尺度上出现结构。这就是涌现。",
+  },
+  mechanism: [
+    { en: "Life-like automata: every cell counts its 8 neighbours and all cells update at once. A rule $B3/S23$ means a dead cell is born with exactly 3 live neighbours and a live cell survives with 2 or 3. The grid wraps around (a torus).", zh: "类生命元胞自动机：每个细胞数它的 8 个邻居，所有细胞同时更新。规则 $B3/S23$ 表示死细胞恰有 3 个活邻居时诞生，活细胞有 2 或 3 个活邻居时存活。网格首尾相接（环面）。" },
+    { en: "Boids: each agent steers by three forces computed only from neighbours within its perception radius: separation (avoid crowding), alignment (match heading), cohesion (move toward the local centre). Polarisation $|\\frac1N\\sum \\hat v_i|$ measures how aligned the flock is.", zh: "Boids：每个个体只根据感知半径内的邻居计算三种力来转向：分离（避免拥挤）、对齐（匹配朝向）、聚合（向局部中心移动）。极化度 $|\\frac1N\\sum \\hat v_i|$ 衡量鸟群的对齐程度。" },
+    { en: "Gray–Scott: chemical $V$ converts $U$ into more $V$ ($U + 2V \\to 3V$), $U$ is fed in at rate $F$ and $V$ is removed at rate $F + k$. Because $U$ diffuses faster than $V$, small bumps can grow into spots, stripes or mazes (a Turing-type instability).", zh: "Gray–Scott：化学物 $V$ 把 $U$ 转化为更多 $V$（$U + 2V \\to 3V$），$U$ 以速率 $F$ 补充，$V$ 以速率 $F + k$ 移除。由于 $U$ 扩散比 $V$ 快，小扰动会长成斑点、条纹或迷宫（图灵型不稳定性）。" },
+  ],
+  math: [
+    { title: { en: "Life update", zh: "生命游戏更新" }, tex: "s_{t+1}(x) = \\begin{cases} 1 & s_t(x) = 0,\\ n_t(x) \\in B \\\\ 1 & s_t(x) = 1,\\ n_t(x) \\in S \\\\ 0 & \\text{otherwise}\\end{cases}" },
+    { title: { en: "Boid velocity update", zh: "Boid 速度更新" }, tex: "v_i \\leftarrow v_i + w_a(\\bar v_{N(i)} - v_i) + w_c(\\bar x_{N(i)} - x_i) - w_s \\sum_{j \\in N_s(i)} \\frac{x_j - x_i}{\\|x_j - x_i\\|^2}", text: { en: "Then the speed is clipped to [v_max/2, v_max]. The constant scale factors in the code are choices for this demo, not part of a standard.", zh: "随后速度被限制在 [v_max/2, v_max]。代码中的常数缩放因子是本演示的选择，不是标准的一部分。" } },
+    { title: { en: "Gray–Scott equations", zh: "Gray–Scott 方程" }, tex: "\\partial_t u = D_u\\nabla^2 u - uv^2 + F(1-u),\\qquad \\partial_t v = D_v\\nabla^2 v + uv^2 - (F+k)v", text: { en: "Solved with explicit Euler and a 9-point Laplacian; with D_u = 1, D_v = 0.5 and Δt = 1 this is stable on a unit grid.", zh: "用显式欧拉法和 9 点拉普拉斯算子求解；D_u = 1、D_v = 0.5、Δt = 1 时在单位网格上稳定。" } },
+  ],
+  code: [
+    {
+      title: { en: "Game of Life step (NumPy)", zh: "生命游戏一步（NumPy）" },
+      python: `n = sum(np.roll(np.roll(g, dy, 0), dx, 1)
+        for dy in (-1, 0, 1) for dx in (-1, 0, 1) if (dx, dy) != (0, 0))
+g = ((g == 0) & (n == 3)) | ((g == 1) & ((n == 2) | (n == 3)))`,
+    },
+  ],
+  experiment: [
+    { kind: "predict", prompt: { en: "Start Life from a random soup at 30% density. Does the population grow forever?", zh: "以 30% 密度的随机初始状态运行生命游戏，种群会一直增长吗？" }, answer: { en: "No: it usually drops quickly, then settles into still lifes, blinkers and a few gliders. On a finite torus the state must eventually repeat.", zh: "不会：通常先迅速下降，然后稳定为静物、闪烁器和少量滑翔机。在有限环面上，状态最终必然重复。" } },
+    { kind: "what-if", prompt: { en: "Set boid alignment to 0. Do flocks still form?", zh: "把对齐权重设为 0，还会形成鸟群吗？" }, answer: { en: "Clusters still form from cohesion, but they do not move coherently: polarisation stays low. Alignment is what turns a swarm into a flock.", zh: "聚合仍会形成团簇，但它们不会一致运动：极化度保持很低。对齐才把“蜂拥”变成“鸟群”。" } },
+    { kind: "conditions", prompt: { en: "Switch Gray–Scott between the presets. Which parameter changes the pattern type?", zh: "在 Gray–Scott 预设之间切换，哪个参数改变了图案类型？" }, answer: { en: "Both F and k: small moves in the (F, k) plane switch between spots, stripes, mazes and waves, and some choices let all the V die out.", zh: "F 和 k 都会：在 (F, k) 平面中的小幅移动就能在斑点、条纹、迷宫和波之间切换，某些选择会让 V 完全消失。" } },
   ],
 };

@@ -24,6 +24,7 @@ const COMPONENTS: Record<string, ComponentType> = {
   clt: dynamic(() => import("./foundations/CentralLimit"), { ssr: false, loading: Loading }),
   "chaos-garden": dynamic(() => import("./art/ChaosGarden"), { ssr: false, loading: Loading }),
   "infinite-worlds": dynamic(() => import("./art/InfiniteWorlds"), { ssr: false, loading: Loading }),
+  emergence: dynamic(() => import("./art/Emergence"), { ssr: false, loading: Loading }),
   fourier: dynamic(() => import("./art/FourierStudio"), { ssr: false, loading: Loading }),
   lissajous: dynamic(() => import("./art/Lissajous"), { ssr: false, loading: Loading }),
   lorenz: dynamic(() => import("./art/Lorenz"), { ssr: false, loading: Loading }),

@@ -85,7 +85,7 @@ export const EXPERIMENTS: ExperimentMeta[] = [
     prerequisites: ["least-squares", "norms", "gradient"],
     publicLectures: ["Regularization", "More Regularization", "Feature Selection"],
   },
-  // ---------- Planned ML modules ----------
+  // ---------- Beyond regression ----------
   {
     id: "classification",
     studio: ML,
@@ -264,7 +264,7 @@ export const EXPERIMENTS: ExperimentMeta[] = [
   {
     id: "emergence",
     studio: "art",
-    status: "planned",
+    status: "available",
     title: { en: "Emergence Lab", zh: "涌现实验室" },
     tagline: { en: "Game of Life, boids and reaction–diffusion.", zh: "生命游戏、群体行为与反应扩散。" },
     group: { en: "Flow & emergence", zh: "流动与涌现" },

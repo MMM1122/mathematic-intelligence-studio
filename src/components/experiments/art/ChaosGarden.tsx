@@ -176,7 +176,7 @@ export default function ChaosGarden() {
     }
   });
 
-  const cobweb = useCanvas((ctx, { w, h }) => {
+  const { ref: cobwebRef } = useCanvas((ctx, { w, h }) => {
     if (p.system !== "logistic") return;
     const pal = readPalette();
     const S = Math.min(w, h) - 20;
@@ -251,7 +251,7 @@ export default function ChaosGarden() {
               [t({ en: "Lyapunov exponent λ", zh: "李雅普诺夫指数 λ" }), fmt(lamR, 4)],
             ]}
           />
-          <canvas ref={cobweb.ref} className="h-[220px] w-full" role="img" aria-label="Cobweb plot of the logistic map" />
+          <canvas ref={cobwebRef} className="h-[220px] w-full" role="img" aria-label="Cobweb plot of the logistic map" />
           <Note>{t({ en: "Cobweb: start at x = 0.2, go up to the curve, across to the diagonal, repeat.", zh: "蛛网图：从 x = 0.2 出发，竖直到曲线，水平到对角线，重复。" })}</Note>
         </Section>
       )}

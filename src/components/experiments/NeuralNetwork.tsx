@@ -100,7 +100,7 @@ export default function NeuralNetwork() {
   };
 
   // network diagram
-  const diagram = useCanvas((ctx, { w, h }) => {
+  const { ref: diagramRef } = useCanvas((ctx, { w, h }) => {
     const pal = readPalette();
     const L = sizes.length;
     const pos = sizes.map((n, l) => Array.from({ length: n }, (_, j) => [24 + ((w - 48) * l) / (L - 1), n === 1 ? h / 2 : 18 + ((h - 36) * j) / (n - 1)] as [number, number]));
@@ -142,7 +142,7 @@ export default function NeuralNetwork() {
     );
   });
 
-  const tiles = useCanvas((ctx, { w, h }) => {
+  const { ref: tilesRef } = useCanvas((ctx, { w, h }) => {
     const pal = readPalette();
     const units = net.layers[0].W.length;
     const cols = Math.min(units, 6);
@@ -215,7 +215,7 @@ export default function NeuralNetwork() {
             <Note>{t({ en: "Accuracy is on the training points only; see the Generalization Lab for held-out evaluation.", zh: "准确率只在训练点上计算；留出评估见泛化实验室。" })}</Note>
           </Section>
           <Section title={t({ en: "Computational graph at the probe", zh: "探针处的计算图" })} aside={<Segmented ariaLabel="Pass" value={view} options={[{ value: "forward", label: t({ en: "forward a", zh: "前向 a" }) }, { value: "backward", label: t({ en: "backward δ", zh: "反向 δ" }) }]} onChange={setView} />}>
-            <canvas ref={diagram.ref} className="h-[220px] w-full" role="img" aria-label="Network diagram with activations or backpropagated errors" />
+            <canvas ref={diagramRef} className="h-[220px] w-full" role="img" aria-label="Network diagram with activations or backpropagated errors" />
             <Note>
               {view === "forward"
                 ? t({ en: "Node colour and number: activation a at the probe. Edge width ∝ |w|; gold positive, blue negative.", zh: "节点颜色与数字：探针处的激活 a。边宽 ∝ |w|；金色为正，蓝色为负。" })
@@ -248,7 +248,7 @@ export default function NeuralNetwork() {
           </div>
           <div>
             <h3 className="mb-2 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">{t({ en: "What each first-layer unit computes", zh: "第一层每个单元计算的内容" })}</h3>
-            <canvas ref={tiles.ref} className="h-[200px] w-full" role="img" aria-label="Activation maps of the first hidden layer units" />
+            <canvas ref={tilesRef} className="h-[200px] w-full" role="img" aria-label="Activation maps of the first hidden layer units" />
             <h3 className="mb-2 mt-5 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
               {p.act} {t({ en: "and its derivative", zh: "及其导数" })}
             </h3>

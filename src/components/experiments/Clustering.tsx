@@ -162,7 +162,7 @@ export default function Clustering() {
     }
   });
 
-  const dendro = useCanvas((ctx, { w, h }) => {
+  const { ref: dendroRef } = useCanvas((ctx, { w, h }) => {
     if (p.mode !== "hierarchical" || !merges.length) return;
     const pal = readPalette();
     const n = data.X.length;
@@ -277,7 +277,7 @@ export default function Clustering() {
           ) : (
             <div className="lg:col-span-2">
               <h3 className="mb-2 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">{t({ en: "Dendrogram", zh: "树状图" })}</h3>
-              <canvas ref={dendro.ref} className="h-[240px] w-full" role="img" aria-label="Dendrogram of merges" />
+              <canvas ref={dendroRef} className="h-[240px] w-full" role="img" aria-label="Dendrogram of merges" />
             </div>
           )}
           {p.mode === "kmeans" && restarts && (
