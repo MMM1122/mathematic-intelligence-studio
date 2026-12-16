@@ -7,12 +7,12 @@ import { useT } from "@/i18n";
 import { EXPERIMENTS } from "@/data/experiment-registry";
 
 const STUDIOS = [
-  { n: "01", href: "/foundations", title: { en: "Mathematical Foundations", zh: "数学基础" }, text: { en: "Vectors, projections, Taylor series and the central limit theorem — the language everything else is written in.", zh: "向量、投影、泰勒级数与中心极限定理——其余一切所用的语言。" }, glyph: "⟨u, v⟩" },
-  { n: "02", href: "/machine-learning", title: { en: "Machine Learning", zh: "机器学习" }, text: { en: "Gradient descent, SVD, PCA, regression and regularisation — derived, animated and stress-tested.", zh: "梯度下降、SVD、PCA、回归与正则化——推导、动画与压力测试。" }, glyph: "∇L(w)" },
+  { n: "01", href: "/foundations", title: { en: "Mathematical Foundations", zh: "数学基础" }, text: { en: "Linear algebra, multivariable calculus, probability and Bayes, optimizers, information theory, cryptography and a quantum canvas — the language everything else is written in.", zh: "线性代数、多元微积分、概率与贝叶斯、优化器、信息论、密码学和量子画布——其余一切所用的语言。" }, glyph: "⟨u, v⟩" },
+  { n: "02", href: "/machine-learning", title: { en: "Machine Learning", zh: "机器学习" }, text: { en: "Gradient descent, SVD, PCA, regression, regularisation, classifiers, clustering, neural networks and generalisation — derived, animated and stress-tested.", zh: "梯度下降、SVD、PCA、回归、正则化、分类器、聚类、神经网络与泛化——推导、动画与压力测试。" }, glyph: "∇L(w)" },
   { n: "03", href: "/equations", title: { en: "Equation Studio", zh: "方程工作室" }, text: { en: "Type explicit, parametric or polar equations and watch them move, with every parameter a slider.", zh: "输入显式、参数或极坐标方程，看它们运动；每个参数都是滑块。" }, glyph: "r(θ)" },
-  { n: "04", href: "/art", title: { en: "Generative Art", zh: "生成艺术" }, text: { en: "Fourier epicycles, Lissajous figures, the Lorenz attractor and flow fields — art made only of rules.", zh: "傅里叶本轮、李萨如图形、洛伦兹吸引子与流场——只由规则构成的艺术。" }, glyph: "Σ cₖeⁱᵏᵗ" },
+  { n: "04", href: "/art", title: { en: "Generative Art", zh: "生成艺术" }, text: { en: "Fourier epicycles, chaos, fractals, emergence and a probability universe — art made only of rules.", zh: "傅里叶本轮、混沌、分形、涌现与概率宇宙——只由规则构成的艺术。" }, glyph: "Σ cₖeⁱᵏᵗ" },
   { n: "05", href: "/research", title: { en: "Research Playground", zh: "研究实验场" }, text: { en: "Controlled, reproducible comparisons of algorithms with seeds, trials and exportable data.", zh: "带种子、试验次数和可导出数据的可复现算法比较。" }, glyph: "H₀ : μ₁ = μ₂" },
-  { n: "06", href: "/composer", title: { en: "Math Composer", zh: "数学作曲器" }, text: { en: "Layer mathematical systems on a timeline with keyframed parameters and optional sound.", zh: "在时间线上叠加数学系统，参数关键帧化，并可选声音。" }, glyph: "∫ f(t) dt" },
+  { n: "06", href: "/composer", title: { en: "Math Composer", zh: "数学作曲器" }, text: { en: "Layer curves and chaotic systems on a timeline with keyframes, per-layer timing, seeds and optional sound.", zh: "在时间线上叠加曲线与混沌系统：关键帧、逐层时间、种子，并可选声音。" }, glyph: "∫ f(t) dt" },
 ];
 
 export function HomeClient() {

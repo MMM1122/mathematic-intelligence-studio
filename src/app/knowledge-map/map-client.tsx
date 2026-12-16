@@ -25,6 +25,8 @@ const DOMAIN_COLOR: Record<Domain, string> = {
   optimization: "var(--gold)",
   "machine-learning": "var(--sage)",
   dynamics: "var(--ok)",
+  information: "var(--ink)",
+  quantum: "var(--ink-dim)",
 };
 const EDGE_STYLE: Record<RelationType, { dash?: string; width: number; opacity: number; arrow: boolean }> = {
   prerequisite: { width: 1.4, opacity: 0.75, arrow: true },
@@ -47,6 +49,8 @@ function layout() {
     optimization: [40, -40],
     "machine-learning": [360, 40],
     dynamics: [20, -300],
+    information: [380, 330],
+    quantum: [-380, 400],
   };
   const nodes: N[] = CONCEPTS.map((c) => ({ id: c.id, domain: c.domain, x: centers[c.domain][0], y: centers[c.domain][1] }));
   const links: E[] = EDGES.map((e) => ({ source: e.source, target: e.target, type: e.type }));

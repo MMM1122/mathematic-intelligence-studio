@@ -34,13 +34,13 @@ An interactive studio for building mathematical intuition, focused on the mathem
 | Studio | Route | Modules |
 | --- | --- | --- |
 | Machine Learning Lab | `/machine-learning` | Gradient Descent landscape (5 objectives, momentum, stability analysis, 3D surface), Matrix Transformation & SVD, PCA Dimension Studio, Regression (OLS/QR, polynomial degree, GD fit, Monte-Carlo bias–variance), Regularization & Constraint Lab (ridge/lasso paths, KKT check), Classification World (k-NN, logistic regression, decision trees, Gaussian naive Bayes, linear SVM with polynomial/RBF feature maps, train/test split), Clustering Garden (k-means step by step, k-means++ vs random restarts, hierarchical dendrograms with Rand index), Neural Network Studio (MLP trained by backprop, forward/backward diagram, per-layer gradient norms, hidden-unit maps), Generalization Lab (k-fold CV, leakage demo on pure noise, covariate shift), High-Dimensional World (distance concentration, ball/cube volume, k-NN with noise dimensions and scaling) |
-| CPSC 340 path | `/machine-learning/path` | 6 stages, 27 concepts. Each concept covers why it matters, misconceptions, failure modes and a transfer question, and links to its experiment |
-| Foundations | `/foundations` | Dot product & projection, Taylor approximation, Central Limit Theorem |
+| CPSC 340 path | `/machine-learning/path` | 6 stages, 29 concepts. Each concept covers why it matters, misconceptions, failure modes and a transfer question, and links to its experiment |
+| Foundations | `/foundations` | **Linear algebra:** dot product & projection, basis/span/linear independence (draggable basis, coordinates c = B⁻¹v), matrices as maps (determinant as area, rank, real/complex eigenvalues, composition). **Calculus:** Taylor approximation, gradient/Jacobian/Hessian & chain rule (critical-point classification, local quadratic model, Jacobian area factor). **Probability & statistics:** Central Limit Theorem, 8 distributions with exact pmf/pdf vs seeded samples, covariance ellipses, conditional probability & Bayes (1000-person diagnostic test, Beta–Bernoulli posterior updating), maximum likelihood (Bernoulli & Gaussian log-likelihoods). **Optimization:** objectives, GD vs SGD vs momentum vs Newton, projected GD under ball/box constraints, cost measured in examples touched. **Information & cryptography:** entropy, Huffman coding, cross-entropy & KL divergence, mutual information; Caesar and Vigenère with frequency/χ² attacks and index of coincidence; toy RSA (key generation, modular exponentiation, factoring small n). **Quantum:** 1–2 qubit state-vector simulator with gates, Bloch spheres, measurement shots, CNOT, Bell states and concurrence |
 | Equation Studio | `/equations` | Explicit, parametric and polar plotting with auto-detected sliders and a safe expression evaluator |
-| Art Gallery | `/art` | Fourier epicycles (draw your own shape), Lissajous curves with optional sonification, Lorenz attractor (RK4, sensitivity to initial conditions), flow field, Chaos Garden (Hamiltonian double pendulum with symplectic vs RK4 energy error, logistic-map bifurcations, cobweb and Lyapunov exponent), Infinite Worlds (Mandelbrot/Julia click-to-zoom, fractal trees), Emergence Lab (Game of Life with rule variants and period detection, boids with polarisation, Gray–Scott reaction–diffusion) |
+| Art Gallery | `/art` | Fourier epicycles (draw your own shape), Lissajous curves with optional sonification, Lorenz attractor (RK4, sensitivity to initial conditions), flow field, Chaos Garden (Hamiltonian double pendulum with symplectic vs RK4 energy error, logistic-map bifurcations, cobweb and Lyapunov exponent), Infinite Worlds (Mandelbrot/Julia click-to-zoom, fractal trees), Emergence Lab (Game of Life with rule variants and period detection, boids with polarisation, Gray–Scott reaction–diffusion), Probability Universe (random walks and the √t law, Brownian motion with mean-squared displacement, Markov chains converging to their stationary distribution in total variation) |
 | Research Playground | `/research` | Optimization Race (GD vs momentum on paired random starts), Regularization Battle (OLS / ridge / lasso on identical splits, λ sensitivity). Both export results as CSV and JSON |
-| Composer | `/composer` | Up to 4 layers of parametric curves; timeline of keyframe segments (own window, easing, chained segments per target); scrub/loop; optional Web Audio sonification (one voice per layer, pen height → pitch, position → pan); PNG/WebM export; save to Library |
-| Knowledge Map | `/knowledge-map` | 67 concepts and 82 typed relations (prerequisite, builds-on, applies, related) laid out with d3-force. Search, filters, implemented/planned status, progress marks, `?focus=<id>` |
+| Composer | `/composer` | Up to 4 layers of parametric curves or a Lorenz trajectory; per-layer appear/disappear times, animation speed, x/y offset and a seeded deterministic perturbation; timeline of keyframe segments (own window, easing, chained segments per target); preset scenes including *Order and Chaos*; scrub/loop; optional Web Audio sonification (one voice per layer, pen height → pitch, position → pan); PNG/WebM export; save to Library |
+| Knowledge Map | `/knowledge-map` | 82 concepts in 8 domains and 106 typed relations (prerequisite, builds-on, applies, related) laid out with d3-force. Search, filters, implemented/planned status, progress marks, `?focus=<id>` |
 | Library | `/library` | Saved experiments (exact parameters, reopen with `?load=`), notes, hypotheses, versioned JSON export and import |
 
 Every experiment supports play/pause, step forward/back (where meaningful), speed, reset, a reproducible seed, PNG export, JSON state export, WebM recording (where `MediaRecorder` exists), fullscreen and saving to the Library.
@@ -62,13 +62,16 @@ src/
     learning-path/        CPSC 340 preparation path
     learning/             L1–L5 content per experiment
   lib/                    pure, tested TypeScript (no React)
-    linear-algebra/       matrix ops, Householder QR, Jacobi SVD & symmetric eigensolver, lstsq / pseudo-inverse
-    optimization/         objectives, GD / heavy-ball momentum, quadratic stability analysis
-    statistics/, ml/      descriptive stats, PCA, polynomial regression, bias–variance, ridge, lasso (coordinate descent)
+    linear-algebra/       matrix ops, Householder QR, Jacobi SVD & symmetric eigensolver, lstsq / pseudo-inverse, 2×2 maps & eigen
+    math/                 numerics, multivariable fields (gradient, Hessian, Jacobian, chain rule)
+    optimization/         objectives, GD / heavy-ball momentum, quadratic stability analysis, SGD / Newton / projected GD
+    statistics/, ml/      distributions, Bayes & MLE, descriptive stats, PCA, polynomial regression, bias–variance, ridge, lasso (coordinate descent)
     expressions/          safe expression compiler (math.js parser + AST whitelist, never eval / Function)
-    simulations/          RK4 Lorenz, DFT / Fourier series
+    simulations/          RK4 Lorenz, DFT / Fourier series, chaos, fractals, emergence, random walks & Markov chains
+    info/                 entropy, Huffman, KL, mutual information; classical ciphers and toy RSA (BigInt)
+    quantum/              complex state vectors, gates, Bloch vectors, measurement, concurrence
     research/             optimization race, regularization battle
-    composer/             generators, keyframes
+    composer/             generators (incl. Lorenz), keyframes, layer timing, seeded perturbation, sonification
     storage/              versioned library schema + migrations, CSV/JSON/PNG/WebM export
   stores/                 zustand (settings, library, concept progress), persisted to localStorage
   i18n/                   tiny bilingual helper
@@ -93,7 +96,7 @@ Requires Node.js 20+.
 ```bash
 npm install
 npm run dev          # http://localhost:3000
-npm test             # 180 mathematical / integrity tests (Vitest)
+npm test             # 214 mathematical / integrity tests (Vitest)
 npm run lint
 npm run typecheck
 npm run build && npm start
@@ -124,6 +127,11 @@ The app is fully static (every route is prerendered).
   - Fitting uses QR. Rank-deficient systems fall back to the minimum-norm SVD solution.
 - **Bias–variance:** estimated by Monte Carlo over many datasets drawn from a known true function.
 - **SVD and eigendecomposition:** Jacobi methods. They are exact enough for the small matrices used here, but not intended for large-scale use.
+- **Bayes & MLE:** the coin model uses a conjugate Beta prior, so the posterior is exact (Beta(a + k, b + n − k)); credible intervals are computed numerically from that density.
+- **Optimizers:** SGD is compared with GD by examples touched, not only by steps. Newton's method uses the exact Hessian of the shown objective with optional damping; no convergence rate is claimed outside the stated conditions.
+- **Cryptography:** RSA here uses tiny primes so that every step is visible. It is **not secure** and has no padding; never use it for real data.
+- **Quantum canvas:** an ideal noiseless state-vector simulation of at most 2 qubits. Measurement shots are seeded samples from |amplitude|²; it is not a model of real hardware.
+- **Composer perturbation:** a seeded sum of sinusoids. The same seed always replays the same picture; it is decoration, not a statistical noise model.
 - **Random numbers:** the seeded generator is mulberry32 with Box–Muller. Results are reproducible per seed.
 
 ## Known limitations
