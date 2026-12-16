@@ -5,7 +5,7 @@ import { StudioIndex } from "@/components/studio/StudioIndex";
 import { CONCEPTS, DOMAIN_LABELS, type Domain } from "@/data/knowledge-graph";
 import { EXPERIMENTS, experimentHref } from "@/data/experiment-registry";
 
-const DOMAINS: Domain[] = ["linear-algebra", "calculus", "probability", "optimization"];
+const DOMAINS: Domain[] = ["linear-algebra", "calculus", "probability", "optimization", "information", "quantum"];
 
 export function FoundationsIndex() {
   const t = useT();
@@ -14,13 +14,13 @@ export function FoundationsIndex() {
       studio="foundations"
       title={{ en: "Mathematical Foundations", zh: "数学基础" }}
       intro={{
-        en: "The concepts machine learning is built on. Experiments marked available run live in your browser; every other topic is listed in the knowledge map with its status, and links to the experiment where it is currently taught.",
-        zh: "机器学习所依赖的数学概念。标记为“可用”的实验在浏览器中实时运行；其余主题在知识图谱中列出状态，并链接到当前讲授它的实验。",
+        en: "The concepts machine learning is built on, plus information theory, cryptography and quantum computation. Every topic below links to the live experiment that teaches it.",
+        zh: "机器学习所依赖的数学概念，以及信息论、密码学与量子计算。下面每个主题都链接到讲授它的实时实验。",
       }}
     >
       <section className="mb-12">
         <h2 className="mb-3 border-b border-line pb-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">{t({ en: "Topic coverage", zh: "主题覆盖" })}</h2>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {DOMAINS.map((d) => (
             <div key={d}>
               <h3 className="mb-2 font-serif text-[18px] text-ink">{t(DOMAIN_LABELS[d])}</h3>

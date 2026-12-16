@@ -1,6 +1,6 @@
 import type { L } from "@/i18n";
 
-export type Domain = "linear-algebra" | "calculus" | "probability" | "optimization" | "machine-learning" | "dynamics";
+export type Domain = "linear-algebra" | "calculus" | "probability" | "optimization" | "machine-learning" | "dynamics" | "information" | "quantum";
 
 export interface ConceptNode {
   id: string;
@@ -31,6 +31,8 @@ export const DOMAIN_LABELS: Record<Domain, L> = {
   optimization: { en: "Optimization", zh: "优化" },
   "machine-learning": { en: "Machine learning", zh: "机器学习" },
   dynamics: { en: "Dynamics & art", zh: "动力系统与艺术" },
+  information: { en: "Information & cryptography", zh: "信息论与密码学" },
+  quantum: { en: "Quantum computation", zh: "量子计算" },
 };
 
 export const RELATION_LABELS: Record<RelationType, L> = {
@@ -91,6 +93,21 @@ export const CONCEPTS: ConceptNode[] = [
   c("sgd", "optimization", "Stochastic gradient descent", "随机梯度下降", "Uses a gradient estimated from a random subset of the data."),
   c("momentum", "optimization", "Momentum", "动量法", "Accumulates past gradients: v ← βv − η∇L, w ← w + v."),
   c("newton", "optimization", "Newton's method", "牛顿法", "w ← w − H⁻¹∇L; uses curvature."),
+  c("markov-chain", "probability", "Markov chains", "马尔可夫链", "A random process whose next state depends only on the current state, via a transition matrix P."),
+  c("brownian-motion", "probability", "Brownian motion", "布朗运动", "Continuous limit of random walks; mean squared displacement grows linearly in time."),
+  // information & cryptography
+  c("entropy", "information", "Entropy", "熵", "H(p) = −Σ pᵢ log₂ pᵢ: average surprise, the minimum average code length in bits."),
+  c("kl-divergence", "information", "Cross-entropy & KL divergence", "交叉熵与 KL 散度", "H(p,q) = −Σ p log q; KL(p‖q) = H(p,q) − H(p) ≥ 0. Cross-entropy is the classification loss."),
+  c("coding", "information", "Source coding (Huffman)", "信源编码（霍夫曼）", "Prefix-free codes whose expected length is within one bit of the entropy."),
+  c("mutual-information", "information", "Mutual information", "互信息", "I(X;Y) = H(X) − H(X|Y): how much knowing Y reduces uncertainty about X."),
+  c("classical-ciphers", "information", "Classical ciphers & frequency analysis", "古典密码与频率分析", "Substitution ciphers leak letter statistics, so they can be broken by counting."),
+  c("modular-arithmetic", "information", "Modular arithmetic", "模运算", "Arithmetic on remainders; modular inverses exist when gcd(a, m) = 1."),
+  c("rsa", "information", "RSA public-key cryptography", "RSA 公钥密码", "c = mᵉ mod n, m = cᵈ mod n with ed ≡ 1 mod φ(n); security rests on factoring large n."),
+  // quantum
+  c("qubit", "quantum", "Qubits & superposition", "量子比特与叠加", "A unit vector α|0⟩ + β|1⟩ in ℂ²; measurement gives 0 with probability |α|²."),
+  c("quantum-gates", "quantum", "Quantum gates", "量子门", "Unitary matrices acting on state vectors; single-qubit gates are rotations of the Bloch sphere."),
+  c("measurement", "quantum", "Measurement (Born rule)", "测量（玻恩规则）", "Outcome i occurs with probability |⟨i|ψ⟩|²; repeated runs estimate these probabilities."),
+  c("entanglement", "quantum", "Entanglement", "纠缠", "A two-qubit state that is not a product of single-qubit states; its parts have no pure state of their own."),
   // machine learning
   c("least-squares", "machine-learning", "Least squares", "最小二乘", "Minimise ‖Xw − y‖²; the fitted values are the projection of y onto col(X)."),
   c("linear-regression", "machine-learning", "Linear regression", "线性回归", "Predict y as a linear function of features."),
@@ -120,6 +137,8 @@ export const CONCEPTS: ConceptNode[] = [
   c("parametric-curves", "dynamics", "Parametric curves", "参数曲线", "Curves traced by (x(t), y(t))."),
   c("ode", "dynamics", "Differential equations", "微分方程", "Laws of change dx/dt = f(x)."),
   c("chaos", "dynamics", "Chaos", "混沌", "Deterministic systems with sensitive dependence on initial conditions."),
+  c("fractals", "dynamics", "Fractals & iterated maps", "分形与迭代映射", "Sets defined by iterating a simple map, e.g. z ← z² + c; self-similar detail at every scale."),
+  c("emergence", "dynamics", "Emergence & cellular automata", "涌现与元胞自动机", "Global structure arising from local rules: Life, flocking, reaction–diffusion."),
   c("vector-fields", "dynamics", "Vector fields", "向量场", "Assign a vector to each point of space."),
 ];
 
@@ -208,6 +227,30 @@ export const EDGES: ConceptEdge[] = [
   e("vector-fields", "ode", "related"),
   e("gradient", "vector-fields", "related"),
   e("probability-distributions", "decision-trees", "related"),
+  e("random-walk", "brownian-motion", "builds-on"),
+  e("conditional-probability", "markov-chain"),
+  e("eigen", "markov-chain", "related"),
+  e("probability-distributions", "entropy"),
+  e("entropy", "kl-divergence", "builds-on"),
+  e("entropy", "coding", "applies"),
+  e("entropy", "mutual-information", "builds-on"),
+  e("kl-divergence", "logistic-regression", "related"),
+  e("mle", "kl-divergence", "related"),
+  e("probability-distributions", "classical-ciphers", "applies"),
+  e("modular-arithmetic", "rsa"),
+  e("vectors", "qubit"),
+  e("probability-distributions", "measurement", "related"),
+  e("qubit", "quantum-gates"),
+  e("orthogonal-matrix", "quantum-gates", "related"),
+  e("qubit", "measurement"),
+  e("quantum-gates", "entanglement"),
+  e("matrix-multiplication", "linear-transformation", "related"),
+  e("linear-independence", "basis"),
+  e("basis", "eigen", "related"),
+  e("jacobian", "chain-rule", "related"),
+  e("chaos", "fractals", "related"),
+  e("ode", "emergence", "related"),
+  e("random-walk", "emergence", "related"),
 ];
 
 export function getConcept(id: string): ConceptNode | undefined {
