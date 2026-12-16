@@ -1,36 +1,149 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Math in Motion — Mathematical Intelligence Studio
 
-## Getting Started
+*See the invisible. Understand the abstract.*
 
-First, run the development server:
+An interactive studio for building mathematical intuition, focused on the mathematics behind machine learning (preparation for a course like UBC CPSC 340). Every number on screen is computed live in your browser from the stated equations. Nothing is pre-rendered or made up.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **No backend, no accounts, no API keys, no paid services, no external AI.** Saving uses `localStorage`; export and import use JSON files.
+- **Three themes:** Forest Laboratory (default), Ivory Gallery and Deep Universe.
+- **Two languages:** English and Simplified Chinese. The interface is fully bilingual. Most deep learning content is bilingual too; see *Limitations*.
+
+## Philosophy
+
+1. **Honest mathematics.**
+   - Every readout comes from the actual computation.
+   - Theorems are stated together with their conditions. For example, the gradient descent condition η < 2/λ_max is only claimed for positive-definite quadratics.
+   - λ is described as a penalty weight, not a constraint radius.
+   - Bias and variance are estimated from repeated datasets, never from a single fit.
+2. **Five learning layers per experiment:**
+   - L1 Intuition
+   - L2 Mechanism
+   - L3 Mathematics
+   - L4 Implementation: illustrative NumPy code, mapped line by line to the math.
+   - L5 Experiment: predict, what-if, failure, conditions and falsification questions.
+3. **Research discipline.** Research experiments sort every result into one of five categories:
+   - *observation*
+   - *mathematical guarantee*
+   - *empirical finding*
+   - *hypothesis*
+   - *possible explanation*
+4. **No fake controls.** Modules that are not built yet are listed as **planned**, together with their intended scope. They are never presented as working.
+
+## What is implemented
+
+| Studio | Route | Modules |
+| --- | --- | --- |
+| Machine Learning Lab | `/machine-learning` | Gradient Descent landscape (5 objectives, momentum, stability analysis, 3D surface), Matrix Transformation & SVD, PCA Dimension Studio, Regression (OLS/QR, polynomial degree, GD fit, Monte-Carlo bias–variance), Regularization & Constraint Lab (ridge/lasso paths, KKT check) |
+| CPSC 340 path | `/machine-learning/path` | 6 stages, 27 concepts. Each concept covers why it matters, misconceptions, failure modes and a transfer question, and links to its experiment |
+| Foundations | `/foundations` | Dot product & projection, Taylor approximation, Central Limit Theorem |
+| Equation Studio | `/equations` | Explicit, parametric and polar plotting with auto-detected sliders and a safe expression evaluator |
+| Art Gallery | `/art` | Fourier epicycles (draw your own shape), Lissajous curves with optional sonification, Lorenz attractor (RK4, sensitivity to initial conditions), flow field |
+| Research Playground | `/research` | Optimization Race (GD vs momentum on paired random starts), Regularization Battle (OLS / ridge / lasso on identical splits, λ sensitivity). Both export results as CSV and JSON |
+| Composer | `/composer` | Up to 4 layers of parametric curves, keyframed parameters and transforms, timeline scrub/loop, PNG/WebM export, save to Library |
+| Knowledge Map | `/knowledge-map` | 67 concepts and 82 typed relations (prerequisite, builds-on, applies, related) laid out with d3-force. Search, filters, implemented/planned status, progress marks, `?focus=<id>` |
+| Library | `/library` | Saved experiments (exact parameters, reopen with `?load=`), notes, hypotheses, versioned JSON export and import |
+
+Every experiment supports play/pause, step forward/back (where meaningful), speed, reset, a reproducible seed, PNG export, JSON state export, WebM recording (where `MediaRecorder` exists), fullscreen and saving to the Library.
+
+## Architecture
+
+```
+src/
+  app/                    Next.js App Router routes (static, prerendered)
+  components/
+    experiments/          one client component per experiment (+ registry with ssr:false dynamic imports)
+    studio/               Workspace layout, ExperimentControls, Research helpers, StudioIndex
+    learning/             five-layer learning engine, KaTeX renderer
+    visualizations/       canvas hooks (high-DPI, fixed-rate playback clock), LineChart, Three.js surface
+    controls/, layout/
+  data/
+    experiment-registry/  single source of truth for modules (available vs planned)
+    knowledge-graph/      concepts, typed edges, implementation status
+    learning-path/        CPSC 340 preparation path
+    learning/             L1–L5 content per experiment
+  lib/                    pure, tested TypeScript (no React)
+    linear-algebra/       matrix ops, Householder QR, Jacobi SVD & symmetric eigensolver, lstsq / pseudo-inverse
+    optimization/         objectives, GD / heavy-ball momentum, quadratic stability analysis
+    statistics/, ml/      descriptive stats, PCA, polynomial regression, bias–variance, ridge, lasso (coordinate descent)
+    expressions/          safe expression compiler (math.js parser + AST whitelist, never eval / Function)
+    simulations/          RK4 Lorenz, DFT / Fourier series
+    research/             optimization race, regularization battle
+    composer/             generators, keyframes
+    storage/              versioned library schema + migrations, CSV/JSON/PNG/WebM export
+  stores/                 zustand (settings, library, concept progress), persisted to localStorage
+  i18n/                   tiny bilingual helper
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**Adding a module:**
+1. Add an entry to `src/data/experiment-registry`.
+2. Write a component in `src/components/experiments/`.
+3. Register the component in `registry.tsx`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The studio index pages and the knowledge map pick the new module up automatically.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Rendering:**
+- Canvas 2D is used for experiments. Three.js is used only for the 3D loss surface.
+- The simulation advances on a fixed-rate clock, separate from the requestAnimationFrame render loop.
+- Animation pauses when the tab is hidden, and `prefers-reduced-motion` is respected.
 
-## Learn More
+## Setup
 
-To learn more about Next.js, take a look at the following resources:
+Requires Node.js 20+.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm install
+npm run dev          # http://localhost:3000
+npm test             # 130 mathematical / integrity tests (Vitest)
+npm run lint
+npm run typecheck
+npm run build && npm start
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+No environment variables or credentials are needed.
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The app is fully static (every route is prerendered).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Vercel:** import the repository; the defaults work (framework: Next.js, build command `next build`).
+- Any Node host can run it with `npm run build && npm start`.
+
+## Mathematical assumptions and conventions
+
+- **Gradient descent:**
+  - The stability bound 0 < η < 2/λ_max holds for positive-definite quadratics only.
+  - For heavy-ball momentum with 0 ≤ β < 1, the condition shown is 0 < η < 2(1+β)/λ_max, again for quadratics only.
+  - On Rosenbrock, saddle and multimodal surfaces, no rate is claimed.
+- **Regularization:**
+  - Ridge minimises ½‖y − b − Xw‖² + (λ/2)‖w‖².
+  - Lasso minimises ½‖y − b − Xw‖² + λ‖w‖₁.
+  - The intercept is never penalised.
+  - Lasso optimality is checked with the KKT conditions.
+- **Regression:**
+  - Inputs are scaled to [−1, 1] before polynomial features are built.
+  - Fitting uses QR. Rank-deficient systems fall back to the minimum-norm SVD solution.
+- **Bias–variance:** estimated by Monte Carlo over many datasets drawn from a known true function.
+- **SVD and eigendecomposition:** Jacobi methods. They are exact enough for the small matrices used here, but not intended for large-scale use.
+- **Random numbers:** the seeded generator is mulberry32 with Box–Muller. Results are reproducible per seed.
+
+## Known limitations
+
+- The deeper L2–L5 learning content is not fully translated into Chinese everywhere. English is shown as the fallback.
+- The CPSC 340 path draws on the public UBC course pages (Schmidt's *Lectures on ML* and the 2018 offering). It is preparation material and **does not claim to match any particular term's syllabus**.
+- Numerical routines are written for clarity and small problem sizes, not for performance on large data.
+- WebM recording depends on browser support for `MediaRecorder` and `canvas.captureStream`. The button is hidden where they are unsupported.
+- Saved items live in one browser's `localStorage`. Use Library → Export JSON to back up or move them.
+
+## Planned extensions
+
+These are listed in the app with their scope and are not implemented yet:
+
+- Classification (k-NN, logistic regression, SVM)
+- Clustering (k-means, GMM)
+- Neural networks and backpropagation
+- Generalization and cross-validation
+- High-dimensional geometry
+- Double pendulum and logistic map
+- Fractals
+- Emergence (Game of Life, boids, reaction–diffusion)
+- Richer composer sonification

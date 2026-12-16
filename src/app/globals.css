@@ -1,26 +1,184 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ---------- Themes ---------- */
+:root,
+[data-theme="forest"] {
+  --bg: #0b1410;
+  --bg2: #14221b;
+  --surface: #1b2c24;
+  --surface2: #22362c;
+  --forest: #345a46;
+  --sage: #a8c3ae;
+  --ink: #e6e9dd;
+  --ink-dim: #a9b3a6;
+  --muted: #74857a;
+  --gold: #d6b77a;
+  --line: rgba(168, 195, 174, 0.16);
+  --line-strong: rgba(168, 195, 174, 0.32);
+  --grid: rgba(168, 195, 174, 0.07);
+  --c1: #d6b77a; /* gold */
+  --c2: #8fb8c9; /* muted blue */
+  --c3: #c98f8f; /* muted rose */
+  --c4: #a8c3ae; /* sage */
+  --c5: #b9a3d1; /* muted violet */
+  --danger: #d98b7a;
+  --ok: #9cc7a4;
+  color-scheme: dark;
+}
+
+[data-theme="ivory"] {
+  --bg: #f3f1e8;
+  --bg2: #ebe7da;
+  --surface: #fbfaf5;
+  --surface2: #e4e0d1;
+  --forest: #345a46;
+  --sage: #345a46;
+  --ink: #1b2c24;
+  --ink-dim: #45574c;
+  --muted: #7a8579;
+  --gold: #9a7430;
+  --line: rgba(27, 44, 36, 0.14);
+  --line-strong: rgba(27, 44, 36, 0.3);
+  --grid: rgba(27, 44, 36, 0.06);
+  --c1: #9a7430;
+  --c2: #3d6f8a;
+  --c3: #9e4f4f;
+  --c4: #345a46;
+  --c5: #6b558c;
+  --danger: #a5452f;
+  --ok: #2f6d3d;
+  color-scheme: light;
+}
+
+[data-theme="universe"] {
+  --bg: #05070d;
+  --bg2: #0b0f1c;
+  --surface: #111729;
+  --surface2: #182037;
+  --forest: #2d3d66;
+  --sage: #9fb3d9;
+  --ink: #e4e6ef;
+  --ink-dim: #a3a9c0;
+  --muted: #6c7391;
+  --gold: #d6b77a;
+  --line: rgba(159, 179, 217, 0.15);
+  --line-strong: rgba(159, 179, 217, 0.3);
+  --grid: rgba(159, 179, 217, 0.07);
+  --c1: #d6b77a;
+  --c2: #7fb2e0;
+  --c3: #d68fa3;
+  --c4: #9fd3c0;
+  --c5: #b4a2e6;
+  --danger: #e0907e;
+  --ok: #9fd3b0;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-bg2: var(--bg2);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface2);
+  --color-forest: var(--forest);
+  --color-sage: var(--sage);
+  --color-ink: var(--ink);
+  --color-ink-dim: var(--ink-dim);
+  --color-muted: var(--muted);
+  --color-gold: var(--gold);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-c1: var(--c1);
+  --color-c2: var(--c2);
+  --color-c3: var(--c3);
+  --color-c4: var(--c4);
+  --color-c5: var(--c5);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), "Noto Serif SC", Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: hidden;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--gold) 35%, transparent);
+}
+
+/* Focus ring visible for keyboard users */
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Range inputs */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 18px;
+  background: transparent;
+  width: 100%;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--line-strong);
+}
+input[type="range"]::-moz-range-track {
+  height: 2px;
+  background: var(--line-strong);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid var(--bg);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid var(--bg);
+}
+
+.katex {
+  font-size: 1.04em;
+}
+.katex-display {
+  margin: 0.4em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.grid-paper {
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
 }
