@@ -1,6 +1,7 @@
 "use client";
 import { useId, type ReactNode } from "react";
 import { Tex } from "@/components/learning/Tex";
+import { texToPlainText } from "@/lib/a11y/tex-label";
 
 export function Section({ title, children, aside }: { title: ReactNode; children: ReactNode; aside?: ReactNode }) {
   return (
@@ -34,6 +35,7 @@ export function Slider({
   tex?: boolean;
 }) {
   const id = useId();
+  const name = typeof label === "string" ? (tex ? texToPlainText(label) : label) : undefined;
   return (
     <div>
       <div className="flex items-baseline justify-between gap-2 text-[12.5px]">
@@ -41,7 +43,7 @@ export function Slider({
           {tex && typeof label === "string" ? <Tex math={label} /> : label}
         </label>
         <input
-          aria-label={typeof label === "string" ? `${label} value` : "value"}
+          aria-label={name ? `${name} value` : "value"}
           className="w-20 rounded-sm border border-transparent bg-transparent text-right font-mono text-[12px] text-ink hover:border-line focus:border-line-strong"
           type="number"
           value={Number(value.toPrecision(6))}
@@ -52,7 +54,7 @@ export function Slider({
           }}
         />
       </div>
-      <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(parseFloat(e.target.value))} aria-valuetext={format ? format(value) : String(value)} />
+      <input id={id} type="range" aria-label={name} min={min} max={max} step={step} value={value} onChange={(e) => onChange(parseFloat(e.target.value))} aria-valuetext={format ? format(value) : String(value)} />
     </div>
   );
 }

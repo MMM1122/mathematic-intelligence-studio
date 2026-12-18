@@ -11,7 +11,15 @@ export const dynamicParams = false;
 
 export async function generateMetadata({ params }: PageProps<"/machine-learning/[experiment]">): Promise<Metadata> {
   const { experiment } = await params;
-  return { title: getExperiment(experiment)?.title.en ?? "Experiment" };
+  const meta = getExperiment(experiment);
+  if (!meta) return { title: "Experiment" };
+  return {
+    title: meta.title.en,
+    description: meta.tagline.en,
+    alternates: { canonical: `/${meta.studio}/${meta.id}` },
+    openGraph: { title: `${meta.title.en} · Math in Motion`, description: meta.tagline.en, url: `/${meta.studio}/${meta.id}`, images: "/opengraph-image" },
+    twitter: { card: "summary_large_image", title: `${meta.title.en} · Math in Motion`, description: meta.tagline.en, images: "/opengraph-image" },
+  };
 }
 
 export default async function Page({ params }: PageProps<"/machine-learning/[experiment]">) {

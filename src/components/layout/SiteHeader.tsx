@@ -98,7 +98,7 @@ export function SiteFooter() {
     <footer className="mt-auto border-t border-line">
       <div className="mx-auto flex max-w-[1800px] flex-wrap items-center justify-between gap-2 px-4 py-5 text-[12px] text-muted">
         <span className="font-serif italic">{t({ en: "See the invisible. Understand the abstract.", zh: "看见不可见，理解抽象。" })}</span>
-        <span>{t({ en: "All computation runs locally in your browser. No accounts, no tracking, no external AI.", zh: "所有计算均在浏览器本地运行：无账户、无追踪、无外部 AI。" })}</span>
+        <span>{t({ en: "All computation runs locally in your browser. No accounts, no ads, no external AI.", zh: "所有计算均在浏览器本地运行：无账户、无广告、无外部 AI。" })}</span>
       </div>
     </footer>
   );
