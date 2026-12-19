@@ -212,7 +212,7 @@ export function KnowledgeMap() {
           ref={svgRef}
           className="h-full w-full cursor-grab touch-none select-none active:cursor-grabbing"
           viewBox={view.join(" ")}
-          role="img"
+          role="group"
           aria-label="Concept graph"
           onPointerDown={onDown}
           onPointerMove={onMove}
