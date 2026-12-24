@@ -5,10 +5,11 @@ import { useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "r
 import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY, type SimulationLinkDatum, type SimulationNodeDatum } from "d3-force";
 import { useT } from "@/i18n";
 import { CONCEPTS, DOMAIN_LABELS, EDGES, RELATION_LABELS, getConcept, type Domain, type RelationType } from "@/data/knowledge-graph";
-import { conceptImplStatus, experimentsForConcept, neighbours, type ConceptImplStatus } from "@/data/knowledge-graph/status";
+import { conceptImplStatus, edgeSentence, experimentsForConcept, neighbours, type ConceptImplStatus } from "@/data/knowledge-graph/status";
 import { experimentHref } from "@/data/experiment-registry";
 import { useProgress, type ConceptStatus } from "@/stores/progress";
 import { Btn } from "@/components/controls";
+import { ConceptPath } from "@/components/reasoning/ConceptPath";
 
 interface N extends SimulationNodeDatum {
   id: string;
@@ -32,6 +33,9 @@ const EDGE_STYLE: Record<RelationType, { dash?: string; width: number; opacity: 
   prerequisite: { width: 1.4, opacity: 0.75, arrow: true },
   "builds-on": { dash: "6 4", width: 1.2, opacity: 0.65, arrow: true },
   applies: { dash: "1.5 3.5", width: 1.4, opacity: 0.7, arrow: true },
+  generalizes: { dash: "10 3", width: 1.6, opacity: 0.7, arrow: true },
+  "special-case": { dash: "10 3 2 3", width: 1.3, opacity: 0.7, arrow: true },
+  equivalent: { dash: "3 3", width: 2, opacity: 0.6, arrow: false },
   related: { dash: "1 6", width: 1, opacity: 0.45, arrow: false },
 };
 const STATUS_LABEL: Record<ConceptImplStatus, { en: string; zh: string }> = {
@@ -254,7 +258,7 @@ export function KnowledgeMap() {
                 opacity={dim ? 0.1 : st.opacity}
                 markerEnd={st.arrow ? "url(#km-arrow)" : undefined}
               >
-                <title>{`${getConcept(e.source)!.label.en} → ${getConcept(e.target)!.label.en}: ${RELATION_LABELS[e.type].en}`}</title>
+                <title>{edgeSentence(e, "en")}</title>
               </line>
             );
           })}
@@ -342,9 +346,10 @@ export function KnowledgeMap() {
                 </ul>
               </div>
             )}
+            <ConceptPath key={sel.id} concept={sel.id} onSelect={setSelected} />
             {[
-              { title: { en: "Comes from", zh: "来自" }, list: nb.incoming },
-              { title: { en: "Leads to", zh: "通向" }, list: nb.outgoing },
+              { title: { en: "Prerequisites and origins", zh: "先修与来源" }, list: nb.incoming },
+              { title: { en: "Applications and consequences", zh: "应用与延伸" }, list: nb.outgoing },
             ].map((g) =>
               g.list.length ? (
                 <div key={g.title.en}>
@@ -352,10 +357,13 @@ export function KnowledgeMap() {
                   <ul className="space-y-1">
                     {g.list.map((e) => (
                       <li key={e.node.id + e.type} className="flex items-baseline justify-between gap-2 text-[13px]">
-                        <button className="text-left text-ink hover:text-gold" onClick={() => setSelected(e.node.id)}>
-                          {t(e.node.label)}
-                        </button>
-                        <span className="shrink-0 font-mono text-[10.5px] text-muted">{t(RELATION_LABELS[e.type])}</span>
+                        <span>
+                          <button className="text-left text-ink hover:text-gold" onClick={() => setSelected(e.node.id)}>
+                            {t(e.node.label)}
+                          </button>
+                          {e.condition && <span className="block text-[12px] leading-snug text-ink-dim">{t(e.condition)}</span>}
+                        </span>
+                        <span className="shrink-0 text-[11.5px] text-muted">{t(RELATION_LABELS[e.type])}</span>
                       </li>
                     ))}
                   </ul>

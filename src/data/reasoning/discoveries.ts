@@ -1,0 +1,11 @@
+import type { L } from "@/i18n";
+
+export const DISCOVERIES: Record<string, { title: L; insight: L }> = {
+  orthogonal: { title: { en: "A perfect right angle", zh: "完美的直角" }, insight: { en: "You placed two nonzero vectors exactly at a·b = 0. For each fixed b these a form a whole line through the origin: orthogonality is one linear equation, b₁a₁ + b₂a₂ = 0.", zh: "你让两个非零向量恰好满足 a·b = 0。对固定的 b，这样的 a 构成一条过原点的直线：正交就是一个线性方程 b₁a₁ + b₂a₂ = 0。" } },
+  "scale-invariance": { title: { en: "The shadow did not move", zh: "投影没有动" }, insight: { en: "You rescaled b and p stayed put. The projection depends on the line, not on the arrow that names it. Formally (a·cb)/(cb·cb) · cb = (a·b)/(b·b) · b for every c ≠ 0, including negative c.", zh: "你缩放了 b，而 p 不变。投影只依赖直线，不依赖用来表示它的箭头：对任意 c ≠ 0（包括负数），(a·cb)/(cb·cb) · cb = (a·b)/(b·b) · b。" } },
+  counterexample: { title: { en: "A counterexample of your own", zh: "你自己的反例" }, insight: { en: "One failing case is enough to refute a claim that says “always”. No number of agreeing cases could have proved it.", zh: "一个失败的例子就足以推翻“总是”型命题；再多吻合的例子也不能证明它。" } },
+  singular: { title: { en: "A transformation that forgets", zh: "会遗忘的变换" }, insight: { en: "The determinant is zero: the plane has been flattened, and different inputs now share one output. That lost information is why no inverse exists.", zh: "行列式为零：平面被压扁，不同输入共享同一输出。正是这种信息丢失使逆矩阵不存在。" } },
+  "rank-one": { title: { en: "One direction is enough", zh: "一个方向就够了" }, insight: { en: "The columns are multiples of a single vector, so the matrix is an outer product uvᵀ. Low-rank approximation looks for the closest matrix of this kind.", zh: "各列都是同一向量的倍数，因此矩阵是外积 uvᵀ。低秩近似就是寻找最接近的这类矩阵。" } },
+  saddle: { title: { en: "Flat, yet not a bottom", zh: "平坦，却不是谷底" }, insight: { en: "The gradient is zero here, but the surface rises one way and falls another. High-dimensional loss surfaces have many such points.", zh: "此处梯度为零，但曲面沿一个方向上升、沿另一方向下降。高维损失曲面有许多这样的点。" } },
+  "zero-covariance": { title: { en: "Uncorrelated, but not independent", zh: "不相关，但不独立" }, insight: { en: "Covariance only detects linear association. Here Y is completely determined by X, and the covariance is still zero because the two halves cancel.", zh: "协方差只能检测线性关联。这里 Y 完全由 X 决定，但两半相互抵消，协方差仍为零。" } },
+};

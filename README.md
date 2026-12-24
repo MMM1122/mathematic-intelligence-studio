@@ -35,13 +35,27 @@ An interactive studio for building mathematical intuition, focused on the mathem
 | --- | --- | --- |
 | Machine Learning Lab | `/machine-learning` | Gradient Descent landscape (5 objectives, momentum, stability analysis, 3D surface), Matrix Transformation & SVD, PCA Dimension Studio, Regression (OLS/QR, polynomial degree, GD fit, Monte-Carlo bias–variance), Regularization & Constraint Lab (ridge/lasso paths, KKT check), Classification World (k-NN, logistic regression, decision trees, Gaussian naive Bayes, linear SVM with polynomial/RBF feature maps, train/test split), Clustering Garden (k-means step by step, k-means++ vs random restarts, hierarchical dendrograms with Rand index), Neural Network Studio (MLP trained by backprop, forward/backward diagram, per-layer gradient norms, hidden-unit maps), Generalization Lab (k-fold CV, leakage demo on pure noise, covariate shift), High-Dimensional World (distance concentration, ball/cube volume, k-NN with noise dimensions and scaling) |
 | CPSC 340 path | `/machine-learning/path` | 6 stages, 29 concepts. Each concept covers why it matters, misconceptions, failure modes and a transfer question, and links to its experiment |
-| Foundations | `/foundations` | **Linear algebra:** dot product & projection, basis/span/linear independence (draggable basis, coordinates c = B⁻¹v), matrices as maps (determinant as area, rank, real/complex eigenvalues, composition). **Calculus:** Taylor approximation, gradient/Jacobian/Hessian & chain rule (critical-point classification, local quadratic model, Jacobian area factor). **Probability & statistics:** Central Limit Theorem, 8 distributions with exact pmf/pdf vs seeded samples, covariance ellipses, conditional probability & Bayes (1000-person diagnostic test, Beta–Bernoulli posterior updating), maximum likelihood (Bernoulli & Gaussian log-likelihoods). **Optimization:** objectives, GD vs SGD vs momentum vs Newton, projected GD under ball/box constraints, cost measured in examples touched. **Information & cryptography:** entropy, Huffman coding, cross-entropy & KL divergence, mutual information; Caesar and Vigenère with frequency/χ² attacks and index of coincidence; toy RSA (key generation, modular exponentiation, factoring small n). **Quantum:** 1–2 qubit state-vector simulator with gates, Bloch spheres, measurement shots, CNOT, Bell states and concurrence |
+| Foundations | `/foundations` | **Linear algebra:** Dot Product and Projection Laboratory (the two reference modules of the learning workspace, see below), basis/span/linear independence (draggable basis, coordinates c = B⁻¹v), matrices as maps (determinant as area, rank, real/complex eigenvalues, composition). **Calculus:** Taylor approximation, gradient/Jacobian/Hessian & chain rule (critical-point classification, local quadratic model, Jacobian area factor). **Probability & statistics:** Central Limit Theorem, 8 distributions with exact pmf/pdf vs seeded samples, covariance ellipses, conditional probability & Bayes (1000-person diagnostic test, Beta–Bernoulli posterior updating), maximum likelihood (Bernoulli & Gaussian log-likelihoods). **Optimization:** objectives, GD vs SGD vs momentum vs Newton, projected GD under ball/box constraints, cost measured in examples touched. **Information & cryptography:** entropy, Huffman coding, cross-entropy & KL divergence, mutual information; Caesar and Vigenère with frequency/χ² attacks and index of coincidence; toy RSA (key generation, modular exponentiation, factoring small n). **Quantum:** 1–2 qubit state-vector simulator with gates, Bloch spheres, measurement shots, CNOT, Bell states and concurrence |
 | Equation Studio | `/equations` | Explicit, parametric and polar plotting with auto-detected sliders and a safe expression evaluator |
 | Art Gallery | `/art` | Fourier epicycles (draw your own shape), Lissajous curves with optional sonification, Lorenz attractor (RK4, sensitivity to initial conditions), flow field, Chaos Garden (Hamiltonian double pendulum with symplectic vs RK4 energy error, logistic-map bifurcations, cobweb and Lyapunov exponent), Infinite Worlds (Mandelbrot/Julia click-to-zoom, fractal trees), Emergence Lab (Game of Life with rule variants and period detection, boids with polarisation, Gray–Scott reaction–diffusion), Probability Universe (random walks and the √t law, Brownian motion with mean-squared displacement, Markov chains converging to their stationary distribution in total variation) |
 | Research Playground | `/research` | Optimization Race (GD vs momentum on paired random starts), Regularization Battle (OLS / ridge / lasso on identical splits, λ sensitivity). Both export results as CSV and JSON |
 | Composer | `/composer` | Up to 4 layers of parametric curves or a Lorenz trajectory; per-layer appear/disappear times, animation speed, x/y offset and a seeded deterministic perturbation; timeline of keyframe segments (own window, easing, chained segments per target); preset scenes including *Order and Chaos*; scrub/loop; optional Web Audio sonification (one voice per layer, pen height → pitch, position → pan); PNG/WebM export; save to Library |
-| Knowledge Map | `/knowledge-map` | 82 concepts in 8 domains and 106 typed relations (prerequisite, builds-on, applies, related) laid out with d3-force. Search, filters, implemented/planned status, progress marks, `?focus=<id>` |
+| Counterexample Laboratory | `/counterexamples` | 9 plausible but false claims to break by moving parameters, with the missing assumption, the corrected statement and a “Break the Theorem” mode |
+| Research Mode | `/research/representations` | Optional and off by default. Shows Dot Product and Projection in four presentations (static, visual only, linked, linked with reasoning). Records stay in the browser and are exported by hand as CSV or JSON |
+| Knowledge Map | `/knowledge-map` | 91 concepts in 8 domains and 128 typed relations (prerequisite, builds-on, applies, generalizes, special case, equivalent under conditions, related) with a “How did we get here?” route tracer, laid out with d3-force. Search, filters, implemented/planned status, progress marks, `?focus=<id>` |
 | Library | `/library` | Saved experiments (exact parameters, reopen with `?load=`), notes, hypotheses, versioned JSON export and import |
+
+### The learning workspace
+
+Dot Product and Projection share one state, the vectors **a** and **b**. Six modes (Visual, Formula, Derivation, Numerical, Challenge, Connections) present that state without resetting it.
+
+- **Linked symbols.** Hovering or selecting a symbol highlights its object on the canvas, and the other way round. Every symbol is also a real button, for keyboard and screen-reader use.
+- **Live calculations.** General formula, substitution, intermediate values, result and meaning are generated from the current vectors. `=` marks exact decimals and `≈` rounded ones.
+- **Derivations.** Every step names its rule and explains why it is valid. Projection is derived through geometry, optimization and matrices, then extended to subspaces.
+- **Prediction first.** Challenges hide the result until an answer is committed. Written explanations are self-assessed, never graded by software.
+- **Edge cases are explained.** A zero vector gives an undefined angle, and dependent columns switch the subspace formula to the pseudoinverse.
+
+*Basis, Span & Linear Independence* and *Matrices as Maps* use the same formulas, calculations and stepper below their original canvas. The other lessons keep their earlier format, with a scratchpad added.
 
 Every experiment supports play/pause, step forward/back (where meaningful), speed, reset, a reproducible seed, PNG export, JSON state export, WebM recording (where `MediaRecorder` exists), fullscreen and saving to the Library.
 
@@ -52,6 +66,7 @@ src/
   app/                    Next.js App Router routes (static, prerendered)
   components/
     experiments/          one client component per experiment (+ registry with ssr:false dynamic imports)
+    reasoning/            learning workspace: linked formulas, vector canvas, derivation stepper, challenges, scratchpad
     studio/               Workspace layout, ExperimentControls, Research helpers, StudioIndex
     learning/             five-layer learning engine, KaTeX renderer
     visualizations/       canvas hooks (high-DPI, fixed-rate playback clock), LineChart, Three.js surface
@@ -61,7 +76,9 @@ src/
     knowledge-graph/      concepts, typed edges, implementation status
     learning-path/        CPSC 340 preparation path
     learning/             L1–L5 content per experiment
+    reasoning/            symbols, formulas, derivations, rules, challenges and counterexamples
   lib/                    pure, tested TypeScript (no React)
+    reasoning/            vector-pair and subspace analysis, exact/rounded formatting, scenes, hit testing, concept routes
     linear-algebra/       matrix ops, Householder QR, Jacobi SVD & symmetric eigensolver, lstsq / pseudo-inverse, 2×2 maps & eigen
     math/                 numerics, multivariable fields (gradient, Hessian, Jacobian, chain rule)
     optimization/         objectives, GD / heavy-ball momentum, quadratic stability analysis, SGD / Newton / projected GD
@@ -96,7 +113,7 @@ Requires Node.js 20+.
 ```bash
 npm install
 npm run dev          # http://localhost:3000
-npm test             # 214 mathematical / integrity tests (Vitest)
+npm test             # 332 mathematical, integrity and interaction tests (Vitest)
 npm run lint
 npm run typecheck
 npm run build && npm start
@@ -136,6 +153,10 @@ The app is fully static (every route is prerendered).
 
 ## Known limitations
 
+- Only Dot Product and Projection use the full learning workspace. Basis and Eigenvectors have linked formulas, calculations and derivations, but no challenges or modes. Other lessons are unchanged apart from the scratchpad.
+- Knowledge-map concepts marked as definitions (for example Gram–Schmidt, QR and the spectral decomposition) have no lesson of their own.
+- “Reconstruct from memory” compares how a formula is written, not whether two formulas are mathematically equal.
+- Research Mode is a presentation tool, not a validated instrument. Do not use it to study other people without ethics approval and consent.
 - The deeper L2–L5 learning content is not fully translated into Chinese everywhere. English is shown as the fallback.
 - The CPSC 340 path draws on the public UBC course pages (Schmidt's *Lectures on ML* and the 2018 offering). It is preparation material and **does not claim to match any particular term's syllabus**.
 - Numerical routines are written for clarity and small problem sizes, not for performance on large data.

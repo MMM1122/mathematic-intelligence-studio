@@ -12,6 +12,7 @@ const NAV = [
   { href: "/art", label: { en: "Art", zh: "数学艺术" } },
   { href: "/research", label: { en: "Research", zh: "研究" } },
   { href: "/composer", label: { en: "Composer", zh: "作曲器" } },
+  { href: "/counterexamples", label: { en: "Counterexamples", zh: "反例" } },
   { href: "/knowledge-map", label: { en: "Knowledge Map", zh: "知识图谱" } },
   { href: "/library", label: { en: "Library", zh: "个人库" } },
 ];
@@ -40,7 +41,7 @@ export function SiteHeader() {
   const { theme, setTheme, lang, setLang } = useSettings();
   const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
+    <header className="site-chrome sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-[1800px] items-center gap-4 px-4">
         <Link href="/" className="flex items-baseline gap-2" onClick={() => setOpen(false)}>
           <span aria-hidden className="font-serif text-[20px] italic text-gold">∂</span>
@@ -71,7 +72,7 @@ export function SiteHeader() {
               />
             ))}
           </div>
-          <button onClick={() => setLang(lang === "en" ? "zh" : "en")} className="border border-line px-2 py-0.5 font-mono text-[11.5px] text-ink-dim hover:text-ink" aria-label="Switch language / 切换语言">
+          <button onClick={() => setLang(lang === "en" ? "zh" : "en")} className="border border-line px-2 py-0.5 font-mono text-[11.5px] text-ink-dim hover:text-ink" aria-label={`${lang === "en" ? "中文" : "EN"}: switch language / 切换语言`}>
             {lang === "en" ? "中文" : "EN"}
           </button>
           <button className="px-2 text-ink-dim xl:hidden" aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen((o) => !o)} aria-label="Menu">
@@ -95,7 +96,7 @@ export function SiteHeader() {
 export function SiteFooter() {
   const t = useT();
   return (
-    <footer className="mt-auto border-t border-line">
+    <footer className="site-chrome mt-auto border-t border-line">
       <div className="mx-auto flex max-w-[1800px] flex-wrap items-center justify-between gap-2 px-4 py-5 text-[12px] text-muted">
         <span className="font-serif italic">{t({ en: "See the invisible. Understand the abstract.", zh: "看见不可见，理解抽象。" })}</span>
         <span>{t({ en: "All computation runs locally in your browser. No accounts, no ads, no external AI.", zh: "所有计算均在浏览器本地运行：无账户、无广告、无外部 AI。" })}</span>

@@ -38,7 +38,7 @@ export function FoundationsIndex() {
                           {t(c.label)}
                         </Link>
                       )}
-                      <span className={`font-mono text-[9.5px] uppercase ${ex ? "text-ok" : "text-muted"}`}>{ex ? "live" : t({ en: "planned", zh: "计划" })}</span>
+                      <span className={`font-mono text-[9.5px] uppercase ${ex ? "text-ok" : "text-muted"}`}>{ex ? "live" : t({ en: "definition", zh: "定义" })}</span>
                     </li>
                   );
                 })}

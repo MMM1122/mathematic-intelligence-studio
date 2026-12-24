@@ -15,13 +15,21 @@ export interface ConceptNode {
  * - builds-on: the target generalises or refines the source.
  * - applies: the source is a tool used by the target.
  * - related: conceptually connected; neither is required for the other.
+ * - generalizes: the target generalises the source.
+ * - special-case: the target is a special case of the source.
+ * - equivalent: both describe the same object, but only under the stated condition.
+ *
+ * Every directed edge runs from the idea met first to the idea it leads to, so arrows never
+ * claim that a concept has only one prerequisite or only one derivation.
  */
-export type RelationType = "prerequisite" | "builds-on" | "applies" | "related";
+export type RelationType = "prerequisite" | "builds-on" | "applies" | "generalizes" | "special-case" | "equivalent" | "related";
 
 export interface ConceptEdge {
   source: string;
   target: string;
   type: RelationType;
+  /** Required for `equivalent`: when the equivalence holds. */
+  condition?: L;
 }
 
 export const DOMAIN_LABELS: Record<Domain, L> = {
@@ -36,10 +44,24 @@ export const DOMAIN_LABELS: Record<Domain, L> = {
 };
 
 export const RELATION_LABELS: Record<RelationType, L> = {
-  prerequisite: { en: "prerequisite", zh: "先修" },
-  "builds-on": { en: "builds on", zh: "建立于" },
-  applies: { en: "applies / used by", zh: "被应用于" },
-  related: { en: "related", zh: "相关" },
+  prerequisite: { en: "Requires", zh: "需要" },
+  "builds-on": { en: "Derives from", zh: "由…导出" },
+  applies: { en: "Applied in", zh: "应用于" },
+  generalizes: { en: "Generalizes", zh: "推广" },
+  "special-case": { en: "Special case of", zh: "特例" },
+  equivalent: { en: "Equivalent under conditions", zh: "在条件下等价" },
+  related: { en: "Related", zh: "相关" },
+};
+
+/** An edge as a sentence with S (source) and T (target), so its direction is unambiguous. */
+export const RELATION_SENTENCE: Record<RelationType, L> = {
+  prerequisite: { en: "T requires S", zh: "T 需要 S" },
+  "builds-on": { en: "T derives from S", zh: "T 由 S 导出" },
+  applies: { en: "S is applied in T", zh: "S 应用于 T" },
+  generalizes: { en: "T generalizes S", zh: "T 推广了 S" },
+  "special-case": { en: "T is a special case of S", zh: "T 是 S 的特例" },
+  equivalent: { en: "S and T are equivalent under conditions", zh: "S 与 T 在条件下等价" },
+  related: { en: "S and T are related", zh: "S 与 T 相关" },
 };
 
 const c = (id: string, domain: Domain, en: string, zh: string, def: string, defZh?: string): ConceptNode => ({
@@ -53,6 +75,13 @@ export const CONCEPTS: ConceptNode[] = [
   // linear algebra
   c("vectors", "linear-algebra", "Vectors", "向量", "An element of a vector space; in ℝⁿ an ordered list of n numbers that can be added and scaled.", "向量空间中的元素；在 ℝⁿ 中是一组可以相加和数乘的 n 个数。"),
   c("dot-product", "linear-algebra", "Dot product", "点积", "uᵀv = Σᵢ uᵢvᵢ = ‖u‖‖v‖cos θ; measures alignment.", "uᵀv = Σ uᵢvᵢ = ‖u‖‖v‖cos θ，度量两个向量的对齐程度。"),
+  c("orthogonality", "linear-algebra", "Orthogonality", "正交性", "x ⟂ y means x·y = 0. For nonzero vectors in ℝⁿ this is the same as meeting at 90°.", "x ⟂ y 即 x·y = 0。对 ℝⁿ 中的非零向量，这等价于夹角为 90°。"),
+  c("span", "linear-algebra", "Span", "张成", "The set of all linear combinations of given vectors. It is always a subspace.", "给定向量的所有线性组合构成的集合，总是一个子空间。"),
+  c("gram-schmidt", "linear-algebra", "Gram–Schmidt", "格拉姆-施密特正交化", "Turns independent vectors into an orthonormal set with the same span by subtracting projections one after another.", "依次减去投影，把线性无关的向量组化为张成相同空间的标准正交组。"),
+  c("qr", "linear-algebra", "QR decomposition", "QR 分解", "A = QR with orthonormal columns in Q and an upper-triangular R; Gram–Schmidt written as a matrix product.", "A = QR，其中 Q 的列标准正交，R 为上三角；即写成矩阵乘积的 Gram–Schmidt。"),
+  c("diagonalization", "linear-algebra", "Diagonalization", "对角化", "A = SΛS⁻¹, possible exactly when A has a basis of eigenvectors. Not every square matrix has one.", "A = SΛS⁻¹，当且仅当 A 有一组由特征向量构成的基；并非每个方阵都有。"),
+  c("spectral-decomposition", "linear-algebra", "Spectral decomposition", "谱分解", "A real symmetric matrix can be written QΛQᵀ with orthonormal eigenvectors in Q.", "实对称矩阵可写成 QΛQᵀ，Q 的列为标准正交特征向量。"),
+  c("low-rank", "linear-algebra", "Low-rank approximation", "低秩近似", "Keeping the k largest singular values gives the closest rank-k matrix in the Frobenius and spectral norms (Eckart–Young).", "保留最大的 k 个奇异值，得到 Frobenius 范数与谱范数下最接近的秩 k 矩阵（Eckart–Young）。"),
   c("linear-independence", "linear-algebra", "Linear independence", "线性无关", "No vector in the set is a linear combination of the others."),
   c("basis", "linear-algebra", "Basis & change of basis", "基与基变换", "A linearly independent spanning set; changing basis re-expresses the same vector with new coordinates."),
   c("matrix-multiplication", "linear-algebra", "Matrix multiplication", "矩阵乘法", "(AB)ᵢⱼ = Σₖ AᵢₖBₖⱼ; composition of linear maps, applied right to left."),
@@ -79,6 +108,7 @@ export const CONCEPTS: ConceptNode[] = [
   c("bayes", "probability", "Bayesian inference", "贝叶斯推断", "posterior ∝ likelihood × prior."),
   c("expectation-variance", "probability", "Expectation & variance", "期望与方差", "E[X] is the probability-weighted average; Var[X] = E[(X − E[X])²]."),
   c("covariance", "probability", "Covariance & correlation", "协方差与相关", "Cov(X,Y) = E[(X−μₓ)(Y−μᵧ)]; the covariance matrix collects all pairs."),
+  c("centered-data", "probability", "Centred data", "中心化数据", "Data with the mean of every feature subtracted, so that sums of squares measure variance.", "每个特征减去均值后的数据，此时平方和度量方差。"),
   c("bernoulli", "probability", "Bernoulli distribution", "伯努利分布", "P(y=1) = p, P(y=0) = 1 − p."),
   c("mle", "probability", "Maximum likelihood", "最大似然估计", "Choose parameters that maximise the probability of the observed data."),
   c("random-walk", "probability", "Random walks", "随机游走", "Cumulative sums of random steps."),
@@ -89,7 +119,7 @@ export const CONCEPTS: ConceptNode[] = [
   c("constraints", "optimization", "Constraints", "约束", "Restrictions on the feasible set, e.g. ‖w‖₁ ≤ t."),
   c("gradient-descent", "optimization", "Gradient descent", "梯度下降", "w ← w − η∇L(w)."),
   c("learning-rate", "optimization", "Learning rate", "学习率", "The step size η; too small is slow, too large oscillates or diverges."),
-  c("condition-number", "optimization", "Condition number", "条件数", "κ = λmax/λmin of the Hessian; large κ means narrow valleys and slow GD."),
+  c("condition-number", "optimization", "Condition number", "条件数", "κ = λmax/λmin of a positive-definite Hessian; large κ means narrow valleys and slow GD."),
   c("sgd", "optimization", "Stochastic gradient descent", "随机梯度下降", "Uses a gradient estimated from a random subset of the data."),
   c("momentum", "optimization", "Momentum", "动量法", "Accumulates past gradients: v ← βv − η∇L, w ← w + v."),
   c("newton", "optimization", "Newton's method", "牛顿法", "w ← w − H⁻¹∇L; uses curvature."),
@@ -100,6 +130,7 @@ export const CONCEPTS: ConceptNode[] = [
   c("kl-divergence", "information", "Cross-entropy & KL divergence", "交叉熵与 KL 散度", "H(p,q) = −Σ p log q; KL(p‖q) = H(p,q) − H(p) ≥ 0. Cross-entropy is the classification loss."),
   c("coding", "information", "Source coding (Huffman)", "信源编码（霍夫曼）", "Prefix-free codes whose expected length is within one bit of the entropy."),
   c("mutual-information", "information", "Mutual information", "互信息", "I(X;Y) = H(X) − H(X|Y): how much knowing Y reduces uncertainty about X."),
+  c("information-gain", "information", "Information gain", "信息增益", "The drop in label entropy after a split: H(Y) − H(Y | split). Decision trees choose splits by it.", "划分后标签熵的减少量 H(Y) − H(Y | 划分)，决策树据此选择划分。"),
   c("classical-ciphers", "information", "Classical ciphers & frequency analysis", "古典密码与频率分析", "Substitution ciphers leak letter statistics, so they can be broken by counting."),
   c("modular-arithmetic", "information", "Modular arithmetic", "模运算", "Arithmetic on remainders; modular inverses exist when gcd(a, m) = 1."),
   c("rsa", "information", "RSA public-key cryptography", "RSA 公钥密码", "c = mᵉ mod n, m = cᵈ mod n with ed ≡ 1 mod φ(n); security rests on factoring large n."),
@@ -142,7 +173,7 @@ export const CONCEPTS: ConceptNode[] = [
   c("vector-fields", "dynamics", "Vector fields", "向量场", "Assign a vector to each point of space."),
 ];
 
-const e = (source: string, target: string, type: RelationType = "prerequisite"): ConceptEdge => ({ source, target, type });
+const e = (source: string, target: string, type: RelationType = "prerequisite", condition?: L): ConceptEdge => ({ source, target, type, condition });
 
 export const EDGES: ConceptEdge[] = [
   e("vectors", "dot-product"),
@@ -196,15 +227,15 @@ export const EDGES: ConceptEdge[] = [
   e("projection", "least-squares"),
   e("gradient", "least-squares", "related"),
   e("least-squares", "linear-regression", "applies"),
-  e("linear-regression", "polynomial-regression", "builds-on"),
+  e("linear-regression", "polynomial-regression", "special-case"),
   e("polynomial-regression", "overfitting", "related"),
   e("overfitting", "bias-variance", "related"),
   e("expectation-variance", "bias-variance"),
   e("norms", "constraints", "applies"),
   e("constraints", "regularization", "related"),
   e("norms", "regularization"),
-  e("regularization", "ridge", "builds-on"),
-  e("regularization", "lasso", "builds-on"),
+  e("regularization", "ridge", "special-case"),
+  e("regularization", "lasso", "special-case"),
   e("least-squares", "ridge"),
   e("least-squares", "lasso"),
   e("lasso", "sparsity", "related"),
@@ -226,7 +257,7 @@ export const EDGES: ConceptEdge[] = [
   e("ode", "chaos"),
   e("vector-fields", "ode", "related"),
   e("gradient", "vector-fields", "related"),
-  e("probability-distributions", "decision-trees", "related"),
+  e("information-gain", "decision-trees", "applies"),
   e("random-walk", "brownian-motion", "builds-on"),
   e("conditional-probability", "markov-chain"),
   e("eigen", "markov-chain", "related"),
@@ -235,7 +266,7 @@ export const EDGES: ConceptEdge[] = [
   e("entropy", "coding", "applies"),
   e("entropy", "mutual-information", "builds-on"),
   e("kl-divergence", "logistic-regression", "related"),
-  e("mle", "kl-divergence", "related"),
+  e("mle", "kl-divergence", "equivalent", { en: "Maximising likelihood equals minimising KL from the empirical distribution to the model.", zh: "最大化似然等价于最小化经验分布到模型的 KL 散度。" }),
   e("probability-distributions", "classical-ciphers", "applies"),
   e("modular-arithmetic", "rsa"),
   e("vectors", "qubit"),
@@ -244,9 +275,31 @@ export const EDGES: ConceptEdge[] = [
   e("orthogonal-matrix", "quantum-gates", "related"),
   e("qubit", "measurement"),
   e("quantum-gates", "entanglement"),
-  e("matrix-multiplication", "linear-transformation", "related"),
-  e("linear-independence", "basis"),
   e("basis", "eigen", "related"),
+  e("dot-product", "orthogonality"),
+  e("orthogonality", "projection"),
+  e("orthogonality", "orthogonal-matrix"),
+  e("vectors", "span"),
+  e("span", "basis"),
+  e("orthogonality", "gram-schmidt"),
+  e("projection", "gram-schmidt", "applies"),
+  e("linear-independence", "gram-schmidt"),
+  e("gram-schmidt", "qr", "builds-on"),
+  e("qr", "least-squares", "applies"),
+  e("eigen", "diagonalization"),
+  e("basis", "diagonalization"),
+  e("eigen", "spectral-decomposition"),
+  e("diagonalization", "spectral-decomposition", "special-case"),
+  e("orthogonal-matrix", "spectral-decomposition"),
+  e("spectral-decomposition", "svd", "generalizes"),
+  e("svd", "low-rank", "applies"),
+  e("low-rank", "pca", "equivalent", { en: "The data matrix must be centred. Its best rank-k approximation is then the PCA reconstruction.", zh: "数据矩阵须先中心化，此时其最佳秩 k 近似就是 PCA 重建。" }),
+  e("expectation-variance", "centered-data", "applies"),
+  e("centered-data", "pca"),
+  e("mle", "least-squares", "equivalent", { en: "Noise must be independent Gaussian with constant variance.", zh: "噪声须为独立、等方差的高斯噪声。" }),
+  e("gradient", "jacobian", "generalizes"),
+  e("entropy", "information-gain", "builds-on"),
+  e("mutual-information", "information-gain", "equivalent", { en: "The gain of a split equals the mutual information between label and split, using empirical frequencies.", zh: "以经验频率计算时，划分的增益等于标签与划分之间的互信息。" }),
   e("jacobian", "chain-rule", "related"),
   e("chaos", "fractals", "related"),
   e("ode", "emergence", "related"),

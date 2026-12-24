@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useT } from "@/i18n";
 import { getExperiment } from "@/data/experiment-registry";
 import { eigenContent } from "@/data/learning/foundations2";
@@ -7,9 +7,15 @@ import { Workspace } from "@/components/studio/Workspace";
 import { ExperimentControls, loadSavedParams, useSpaceToPlay } from "@/components/studio/ExperimentControls";
 import { Note, Readout, Section, Select, Slider, Toggle } from "@/components/controls";
 import { Tex } from "@/components/learning/Tex";
+import { useStepper, currentStep } from "@/components/reasoning/DerivationStepper";
+import { SymbolFocusScope, useFocusState } from "@/components/reasoning/focus";
+import { ReasoningSection } from "@/components/reasoning/ReasoningSection";
+import { readRoles } from "@/components/reasoning/roles";
+import { EIGEN_FORMULAS, EIGEN_SYMBOLS, eigenDerivation, eigenEquations, eigenValues } from "@/data/reasoning/eigen";
+import { hitTest, type VisualObject } from "@/lib/reasoning/scene";
 import { useCanvas, usePlayback } from "@/components/visualizations/useCanvas";
 import { arrow, drawGrid, label, makeView, polyline, readPalette, withAlpha } from "@/lib/renderers/canvas";
-import { apply, det2, eig2, mul, norms2, rank2, trace2, type M2, type V2 } from "@/lib/linear-algebra/maps2d";
+import { apply, det2, eig2, inv2, mul, norms2, rank2, trace2, type M2, type V2 } from "@/lib/linear-algebra/maps2d";
 import { fmt } from "@/lib/math/numeric";
 
 const meta = getExperiment("eigen-determinant")!;
@@ -47,7 +53,7 @@ export default function EigenDeterminant() {
     return !stop;
   }, 60);
   useSpaceToPlay(pb.toggle);
-  const total: M2 = p.product ? mul(p.A, p.A2) : p.A;
+  const total: M2 = useMemo(() => (p.product ? mul(p.A, p.A2) : p.A), [p]);
   const cur: M2 = p.product ? (phase <= 1 ? lerp(I2, p.A2, phase) : mul(lerp(I2, p.A, phase - 1), p.A2)) : lerp(I2, p.A, phase);
   const E = eig2(total);
   const N = norms2(total);
@@ -57,8 +63,28 @@ export default function EigenDeterminant() {
     return { ...q, [key]: M };
   });
 
+  const values = useMemo(() => eigenValues(total), [total]);
+  const derivation = useMemo(() => eigenDerivation(total), [total]);
+  const stepper = useStepper(derivation.id, derivation.steps.length);
+  const focus = useFocusState({ registry: EIGEN_SYMBOLS, values, guide: currentStep(derivation, stepper)?.focus });
+  const lit = (id: string) => focus.activeObjects.includes(id);
+
+  /** Symbol under the pointer: an eigen-direction, or the image of the unit square. */
+  const symbolAt = (e: React.MouseEvent<HTMLCanvasElement>): string | null => {
+    const rc = e.currentTarget.getBoundingClientRect();
+    const vw = makeView(dom, rc.width, rc.height, true);
+    const px: V2 = [e.clientX - rc.left, e.clientY - rc.top];
+    const lines: VisualObject[] = E.kind === "real" ? E.vectors.flatMap((v, i) => (v ? [{ id: `eig${i + 1}`, role: "a" as const, shape: { type: "line" as const, dir: v } }] : [])) : [];
+    if (hitTest(lines, vw, px, 7)) return "v";
+    const back = inv2(cur);
+    if (!back) return null;
+    const [x, y] = apply(back, vw.toWorld(...px));
+    return x >= 0 && x <= 1 && y >= 0 && y <= 1 ? "det" : null;
+  };
+
   const { ref } = useCanvas((ctx, { w, h }) => {
     const pal = readPalette();
+    const roles = readRoles();
     const vw = makeView(dom, w, h, true);
     if (showGrid) drawGrid(ctx, vw, pal, { labels: true });
     const tr = (x: number, y: number) => { const q = apply(cur, [x, y]); return vw.toPx(q[0], q[1]); };
@@ -70,13 +96,13 @@ export default function EigenDeterminant() {
     }
     // unit square → parallelogram (signed area = det)
     const sq = [tr(0, 0), tr(1, 0), tr(1, 1), tr(0, 1)];
-    ctx.fillStyle = withAlpha(pal.gold.startsWith("#") ? pal.gold : "#D6B77A", det2(cur) >= 0 ? 0.22 : 0.1);
+    ctx.fillStyle = withAlpha(roles.transform, lit("cell") ? 0.45 : det2(cur) >= 0 ? 0.22 : 0.1);
     ctx.beginPath();
     sq.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])));
     ctx.closePath();
     ctx.fill();
-    polyline(ctx, [...sq, sq[0]], pal.gold, 1.5);
-    ctx.fillStyle = pal.gold;
+    polyline(ctx, [...sq, sq[0]], roles.transform, lit("cell") ? 3 : 1.5);
+    ctx.fillStyle = roles.transform;
     ctx.beginPath();
     ctx.arc(sq[1][0], sq[1][1], 4, 0, Math.PI * 2);
     ctx.fill();
@@ -93,13 +119,13 @@ export default function EigenDeterminant() {
     if (E.kind === "real")
       E.vectors.forEach((v, i) => {
         if (!v) return;
-        polyline(ctx, [vw.toPx(-8 * v[0], -8 * v[1]), vw.toPx(8 * v[0], 8 * v[1])], i ? pal.c3 : pal.c2, 1.5, [8, 5]);
+        polyline(ctx, [vw.toPx(-8 * v[0], -8 * v[1]), vw.toPx(8 * v[0], 8 * v[1])], i ? roles.projection : roles.a, lit(`eig${i + 1}`) ? 3 : 1.5, [8, 5]);
         const img: V2 = apply(cur, v);
-        arrow(ctx, vw.toPx(0, 0), vw.toPx(img[0], img[1]), i ? pal.c3 : pal.c2, 3);
-        label(ctx, `λ${i ? "₂" : "₁"} = ${fmt(E.values[i], 3)}`, vw.toPx(img[0] + 0.1, img[1] + 0.15), i ? pal.c3 : pal.c2, 12);
+        arrow(ctx, vw.toPx(0, 0), vw.toPx(img[0], img[1]), i ? roles.projection : roles.a, lit(`eig${i + 1}`) ? 5 : 3);
+        label(ctx, `λ${i ? "₂" : "₁"} = ${fmt(E.values[i], 3)}`, vw.toPx(img[0] + 0.1, img[1] + 0.15), i ? roles.projection : roles.a, 12);
       });
     if (showEq) {
-      label(ctx, `det = ${fmt(det2(cur), 4)}   (area of the gold parallelogram${det2(cur) < 0 ? ", orientation flipped" : ""})`, [14, 22], pal.ink, 13);
+      label(ctx, `det = ${fmt(det2(cur), 4)}   (area of the shaded parallelogram${det2(cur) < 0 ? ", orientation flipped" : ""})`, [14, 22], pal.ink, 13);
       if (p.product) label(ctx, phase <= 1 ? "applying A₂ first" : "then A₁ (total A₁A₂)", [14, 42], pal.inkDim, 12);
     }
   });
@@ -113,10 +139,11 @@ export default function EigenDeterminant() {
   );
 
   return (
+    <SymbolFocusScope api={focus}>
     <Workspace
       meta={meta}
       centerRef={centerRef}
-      center={<canvas ref={ref} className="h-full w-full" role="img" aria-label="The plane transformed by a 2×2 matrix: grid, unit square, unit circle and eigen-directions" />}
+      center={<canvas ref={ref} className="h-full w-full" onPointerMove={(e) => focus.setHover(symbolAt(e))} onPointerLeave={() => focus.setHover(null)} onClick={(e) => focus.select(symbolAt(e))} role="img" aria-label="The plane transformed by a 2×2 matrix: grid, unit square, unit circle and eigen-directions" />}
       right={
         <>
           <Section title={t({ en: "Matrix", zh: "矩阵" })}>
@@ -160,7 +187,9 @@ export default function EigenDeterminant() {
           getState={() => ({ ...p, total, det: det2(total), rank: rank2(total), eigen: E, norms: N })}
         />
       }
+      below={<ReasoningSection formulas={EIGEN_FORMULAS} blocks={eigenEquations(total)} derivation={derivation} stepper={stepper} />}
       learning={eigenContent}
     />
+    </SymbolFocusScope>
   );
 }

@@ -169,14 +169,24 @@ export const EXPERIMENTS: ExperimentMeta[] = [
   },
   // ---------- Foundations ----------
   {
+    id: "dot-product",
+    studio: "foundations",
+    status: "available",
+    title: { en: "Dot Product", zh: "点积" },
+    tagline: { en: "One number that knows about two lengths and an angle.", zh: "一个数，同时包含两个长度和一个夹角。" },
+    group: { en: "Linear algebra", zh: "线性代数" },
+    concepts: ["vectors", "dot-product", "orthogonality"],
+    prerequisites: [],
+  },
+  {
     id: "vectors-projection",
     studio: "foundations",
     status: "available",
-    title: { en: "Dot Product & Orthogonal Projection", zh: "点积与正交投影" },
-    tagline: { en: "How much of one vector points along another.", zh: "一个向量有多少指向另一个向量。" },
+    title: { en: "Projection Laboratory", zh: "投影实验室" },
+    tagline: { en: "How much of one vector points along another, reached by geometry, by optimization and by matrices.", zh: "一个向量有多少指向另一个向量：从几何、优化与矩阵三条路径得到。" },
     group: { en: "Linear algebra", zh: "线性代数" },
-    concepts: ["vectors", "dot-product", "projection"],
-    prerequisites: [],
+    concepts: ["projection", "orthogonality", "dot-product"],
+    prerequisites: ["dot-product"],
   },
   {
     id: "basis-change",

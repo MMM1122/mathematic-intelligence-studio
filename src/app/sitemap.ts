@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { availableIds, STUDIO_ROUTES, type StudioId } from "@/data/experiment-registry";
 import { SITE_URL } from "@/lib/site";
 
-const STATIC_ROUTES = ["/", "/foundations", "/machine-learning", "/machine-learning/path", "/equations", "/art", "/research", "/composer", "/knowledge-map", "/library"];
+const STATIC_ROUTES = ["/", "/foundations", "/machine-learning", "/machine-learning/path", "/equations", "/art", "/research", "/research/representations", "/counterexamples", "/composer", "/knowledge-map", "/library"];
 
 /** Studios whose experiments have their own `/[experiment]` pages. */
 const EXPERIMENT_STUDIOS: StudioId[] = ["foundations", "machine-learning", "art", "research"];

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useT } from "@/i18n";
 import { StudioIndex } from "@/components/studio/StudioIndex";
 
@@ -28,6 +29,10 @@ export function ResearchIndex() {
           </div>
         ))}
       </section>
+      <p className="-mt-6 mb-12 text-[14px] text-ink-dim">
+        <Link href="/research/representations" className="text-gold underline decoration-line-strong underline-offset-4">{t({ en: "Representations of Mathematics", zh: "数学的表示方式" })}</Link>
+        {" "}{t({ en: "is an optional mode for studying how different presentations of one idea compare. It is off by default.", zh: "是一个可选模式，用于研究同一概念的不同呈现方式；默认关闭。" })}
+      </p>
     </StudioIndex>
   );
 }
