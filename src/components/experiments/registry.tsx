@@ -19,6 +19,7 @@ const COMPONENTS: Record<string, ComponentType> = {
   "neural-networks": dynamic(() => import("./NeuralNetwork"), { ssr: false, loading: Loading }),
   generalization: dynamic(() => import("./Generalization"), { ssr: false, loading: Loading }),
   "high-dimensional": dynamic(() => import("./HighDimensional"), { ssr: false, loading: Loading }),
+  "dot-product": dynamic(() => import("./foundations/DotProduct"), { ssr: false, loading: Loading }),
   "vectors-projection": dynamic(() => import("./foundations/VectorsProjection"), { ssr: false, loading: Loading }),
   taylor: dynamic(() => import("./foundations/Taylor"), { ssr: false, loading: Loading }),
   clt: dynamic(() => import("./foundations/CentralLimit"), { ssr: false, loading: Loading }),

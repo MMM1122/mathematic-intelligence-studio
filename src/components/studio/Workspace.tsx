@@ -6,6 +6,7 @@ import { EXPERIMENTS, experimentHref, type ExperimentMeta } from "@/data/experim
 import { getConcept } from "@/data/knowledge-graph";
 import { LearningLayers } from "@/components/learning/LearningLayers";
 import type { LearningContent } from "@/components/learning/types";
+import { MathScratchpad } from "@/components/reasoning/MathScratchpad";
 import { useProgress } from "@/stores/progress";
 
 /**
@@ -38,8 +39,8 @@ export function Workspace({
   const siblings = EXPERIMENTS.filter((e) => e.studio === meta.studio);
   const progress = useProgress((s) => s.concepts);
   return (
-    <div className="mx-auto grid max-w-[1800px] grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)_320px]">
-      <aside className="order-3 border-line px-4 py-4 lg:order-1 lg:border-r">
+    <div className="mx-auto grid max-w-[1800px] grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)_320px] lg:grid-rows-[auto_1fr]">
+      <aside className="order-4 border-line px-4 py-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:border-r">
         <nav aria-label="Experiments">
           <h2 className="mb-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted">{t({ en: "Experiments", zh: "实验" })}</h2>
           <ul className="space-y-0.5">
@@ -99,7 +100,7 @@ export function Workspace({
           </div>
         )}
       </aside>
-      <main className="order-1 min-w-0 lg:order-2">
+      <main className="order-1 min-w-0 lg:col-start-2 lg:row-start-1">
         <header className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-4 pb-3 pt-5">
           <h1 className="font-serif text-[28px] leading-tight text-ink">{t(meta.title)}</h1>
           <p className="text-[13.5px] text-ink-dim">{t(meta.tagline)}</p>
@@ -108,14 +109,23 @@ export function Workspace({
           {center}
         </div>
         {controls}
+      </main>
+      {/* on small screens the parameters come between the canvas and this section */}
+      <section aria-label={t({ en: "Explanation", zh: "讲解" })} className="order-3 min-w-0 lg:col-start-2 lg:row-start-2">
         {below && <div className="border-b border-line px-4 py-4">{below}</div>}
         {learning && (
           <div className="px-4 pb-10 pt-2">
             <LearningLayers content={learning} />
           </div>
         )}
-      </main>
-      <aside className="order-2 border-line lg:order-3 lg:max-h-[calc(100vh-56px)] lg:overflow-y-auto lg:border-l lg:sticky lg:top-14 lg:self-start">{right}</aside>
+        <details className="border-t border-line px-4 py-4">
+          <summary className="cursor-pointer font-serif text-[18px] text-ink">{t({ en: "Scratchpad", zh: "草稿本" })}</summary>
+          <div className="pt-4">
+            <MathScratchpad workspace={meta.id} title={meta.title.en} />
+          </div>
+        </details>
+      </section>
+      <aside className="order-2 border-line lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100vh-56px)] lg:overflow-y-auto lg:border-l lg:sticky lg:top-14 lg:self-start">{right}</aside>
     </div>
   );
 }

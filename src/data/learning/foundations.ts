@@ -1,23 +1,49 @@
 import type { LearningContent } from "@/components/learning/types";
 
-export const projectionContent: LearningContent = {
-  intuition: { en: "Shine a light straight down onto the line through u. The shadow of v is its projection; the leftover piece, from the shadow up to v, stands exactly perpendicular.", zh: "让光垂直照向 u 所在的直线，v 的影子就是投影；从影子到 v 的剩余部分恰好垂直。" },
+export const dotProductContent: LearningContent = {
+  intuition: { en: "Ask how far one arrow reaches in the direction of another, then multiply by the length of that other arrow. The answer is a single number: large when they agree, zero when they ignore each other, negative when they oppose.", zh: "看一支箭头在另一支箭头方向上伸展多远，再乘以后者的长度，得到一个数：方向一致时大，互不相干时为零，相逆时为负。" },
   mechanism: [
-    { en: "The dot product $u^\\top v$ measures alignment: positive when the angle is acute, zero when perpendicular, negative when obtuse.", zh: "点积 $u^\\top v$ 度量对齐程度：锐角为正，垂直为零，钝角为负。" },
-    { en: "Scale u by $\\alpha = u^\\top v / u^\\top u$ to get the projection $p = \\alpha u$.", zh: "将 u 乘以 $\\alpha = u^\\top v / u^\\top u$ 得到投影 $p = \\alpha u$。" },
-    { en: "The residual $r = v - p$ satisfies $u^\\top r = 0$.", zh: "残差 $r = v - p$ 满足 $u^\\top r = 0$。" },
+    { en: "Multiply matching components and add: $\\mathbf a\\cdot\\mathbf b = a_1b_1 + a_2b_2$.", zh: "对应分量相乘再相加：$\\mathbf a\\cdot\\mathbf b = a_1b_1 + a_2b_2$。" },
+    { en: "The same number equals $\\|\\mathbf a\\|\\,\\|\\mathbf b\\|\\cos\\theta$, so its sign tells whether the angle is acute, right or obtuse.", zh: "它也等于 $\\|\\mathbf a\\|\\,\\|\\mathbf b\\|\\cos\\theta$，因此符号说明夹角是锐角、直角还是钝角。" },
+    { en: "Dividing by the lengths leaves $\\cos\\theta$, known as cosine similarity. It is undefined when either vector is zero.", zh: "除以两长度得到 $\\cos\\theta$，即余弦相似度。任一向量为零时无定义。" },
   ],
   math: [
-    { title: { en: "Dot product", zh: "点积" }, tex: "u^\\top v = \\sum_i u_i v_i = \\|u\\|\\,\\|v\\|\\cos\\theta" },
-    { title: { en: "Projection as least squares", zh: "投影即最小二乘" }, tex: "\\min_\\alpha \\|v - \\alpha u\\|^2 \\Rightarrow -2u^\\top(v - \\alpha u) = 0 \\Rightarrow \\alpha = \\frac{u^\\top v}{u^\\top u}", text: { en: "This is the one-column version of the normal equations used in regression. Boundary case: u = 0 makes the projection undefined.", zh: "这是回归中正规方程的单列版本。边界情况：u = 0 时投影无定义。" } },
-    { title: { en: "Cauchy–Schwarz", zh: "柯西-施瓦茨" }, tex: "|u^\\top v| \\le \\|u\\|\\,\\|v\\|" },
+    { title: { en: "Any number of dimensions", zh: "任意维数" }, tex: "\\mathbf a\\cdot\\mathbf b = \\sum_{i=1}^{n} a_i b_i = \\mathbf a^\\top\\mathbf b", text: { en: "The law-of-cosines argument never used the number of coordinates, so it works in ℝⁿ.", zh: "余弦定理的论证未用到坐标个数，因此在 ℝⁿ 中同样成立。" } },
+    { title: { en: "Cauchy–Schwarz inequality", zh: "柯西-施瓦茨不等式" }, tex: "|\\mathbf a\\cdot\\mathbf b| \\le \\|\\mathbf a\\|\\,\\|\\mathbf b\\|", text: { en: "Equality holds exactly when the vectors are linearly dependent.", zh: "等号成立当且仅当两向量线性相关。" } },
+    { title: { en: "In machine learning", zh: "在机器学习中" }, tex: "\\hat y = \\mathbf w\\cdot\\mathbf x + b", text: { en: "A linear model scores an input by its dot product with the weight vector. Points with equal score lie on lines perpendicular to $\\mathbf w$.", zh: "线性模型用输入与权重向量的点积打分。得分相同的点位于垂直于 $\\mathbf w$ 的直线上。" } },
   ],
-  code: [{ title: { en: "Projection in NumPy", zh: "NumPy 投影" }, python: `u = np.array([2.0, 0.5]); v = np.array([1.0, 1.5])
-alpha = (u @ v) / (u @ u)
-p = alpha * u          # projection onto span(u)
-r = v - p              # residual
-assert abs(u @ r) < 1e-12` }],
-  experiment: [{ kind: "predict", prompt: { en: "Rotate v all the way around. Predict the shape of the dot-product curve.", zh: "让 v 旋转一整圈，预测点积曲线的形状。" }, answer: { en: "A cosine: uᵀv = ‖u‖‖v‖cos θ, peaking when v aligns with u and negative when it points away.", zh: "余弦曲线：在 v 与 u 对齐时最大，反向时为负。" } }],
+  code: [{ title: { en: "Dot product and angle in NumPy", zh: "NumPy 中的点积与夹角" }, python: `a = np.array([3.0, 2.0]); b = np.array([2.0, 1.0])
+dot = a @ b                       # 8.0
+na, nb = np.linalg.norm(a), np.linalg.norm(b)
+if na > 0 and nb > 0:             # the angle needs both lengths
+    cross = a[0] * b[1] - a[1] * b[0]
+    theta = np.arctan2(abs(cross), dot)   # steadier than arccos near 0 and pi
+    assert np.isclose(dot, na * nb * np.cos(theta))` }],
+  experiment: [{ kind: "predict", prompt: { en: "Rotate a all the way around. Predict the shape of the dot-product curve.", zh: "让 a 旋转一整圈，预测点积曲线的形状。" }, answer: { en: "A cosine: it peaks when a aligns with b, crosses zero at the two right angles and is lowest when a points away.", zh: "余弦曲线：a 与 b 对齐时最大，在两个直角处过零，反向时最小。" } }],
+};
+
+export const projectionContent: LearningContent = {
+  intuition: { en: "Shine a light straight at the line through b, so that the rays meet it at right angles. The shadow of a is its projection. The leftover piece, from the shadow up to a, stands exactly perpendicular.", zh: "让光线垂直照向 b 所在的直线，a 的影子就是投影；从影子到 a 的剩余部分恰好垂直。" },
+  mechanism: [
+    { en: "The dot product $\\mathbf a\\cdot\\mathbf b$ says how much of a lies along b, multiplied by the length of b.", zh: "点积 $\\mathbf a\\cdot\\mathbf b$ 表示 a 在 b 方向上的量，并多乘了 b 的长度。" },
+    { en: "Dividing by $\\mathbf b\\cdot\\mathbf b$ gives the coefficient $t^*$, and $\\mathbf p = t^*\\mathbf b$ is the projected vector.", zh: "除以 $\\mathbf b\\cdot\\mathbf b$ 得到系数 $t^*$，$\\mathbf p = t^*\\mathbf b$ 即投影向量。" },
+    { en: "The residual $\\mathbf r = \\mathbf a - \\mathbf p$ satisfies $\\mathbf r\\cdot\\mathbf b = 0$.", zh: "残差 $\\mathbf r = \\mathbf a - \\mathbf p$ 满足 $\\mathbf r\\cdot\\mathbf b = 0$。" },
+  ],
+  math: [
+    { title: { en: "Projection is one-column least squares", zh: "投影即单列最小二乘" }, tex: "\\min_t \\|\\mathbf a - t\\mathbf b\\|^2 \\Rightarrow t^* = \\frac{\\mathbf a^\\top\\mathbf b}{\\mathbf b^\\top\\mathbf b}", text: { en: "Replace b by a matrix of features and a by the targets, and this becomes linear regression.", zh: "把 b 换成特征矩阵、a 换成目标值，就是线性回归。" } },
+    { title: { en: "Pythagoras for projections", zh: "投影的勾股定理" }, tex: "\\|\\mathbf a\\|^2 = \\|\\mathbf p\\|^2 + \\|\\mathbf r\\|^2" },
+    { title: { en: "The complementary projection", zh: "互补投影" }, tex: "\\mathbf r = (I - P)\\mathbf a", text: { en: "I − P is also a projection. It keeps exactly what P discards.", zh: "I − P 也是投影，它恰好保留 P 丢弃的部分。" } },
+  ],
+  code: [{ title: { en: "Projection in NumPy", zh: "NumPy 投影" }, python: `a = np.array([2.0, 3.0]); b = np.array([4.0, 1.0])
+t = (a @ b) / (b @ b)      # needs b != 0
+p = t * b                  # projection onto span(b)
+r = a - p                  # residual
+assert abs(r @ b) < 1e-12
+
+A = np.column_stack([[1, 0, 1], [0, 1, 1]]).astype(float)
+P = A @ np.linalg.pinv(A)  # works for any rank
+assert np.allclose(P @ P, P) and np.allclose(P, P.T)` }],
+  experiment: [{ kind: "what-if", prompt: { en: "In the matrix view, what happens to a point that is already on the line?", zh: "在矩阵视角中，已在直线上的点会怎样？" }, answer: { en: "Nothing. It is its own closest point, which is what P² = P says.", zh: "不动。它就是自身的最近点，这正是 P² = P 的含义。" } }],
 };
 
 export const taylorContent: LearningContent = {
@@ -48,7 +74,7 @@ export const cltContent: LearningContent = {
   math: [
     { title: { en: "Statement", zh: "定理" }, tex: "X_i \\overset{\\text{iid}}{\\sim} P,\\ \\mathbb E X_i = \\mu,\\ \\operatorname{Var} X_i = \\sigma^2 < \\infty \;\\Rightarrow\; \\sqrt n\\,\\frac{\\bar X_n - \\mu}{\\sigma} \\xrightarrow{d} \\mathcal N(0, 1)" },
     { title: { en: "Exact facts (any n)", zh: "精确事实（任意 n）" }, tex: "\\mathbb E[\\bar X_n] = \\mu,\\qquad \\operatorname{Var}(\\bar X_n) = \\sigma^2/n" , text: { en: "These hold for every n. The Gaussian shape is only a limit: for small n and skewed P the histogram is visibly skewed.", zh: "这对任意 n 成立。高斯形状只是极限：n 小且 P 偏斜时直方图明显偏斜。" } },
-    { title: { en: "Assumptions", zh: "假设" }, text: { en: "Independence and finite variance. A Cauchy distribution (infinite variance) violates it: its sample mean is Cauchy for every n.", zh: "独立且方差有限。柯西分布（方差无穷）违反此条件：其样本均值对任意 n 都仍是柯西分布。" } },
+    { title: { en: "Assumptions", zh: "假设" }, text: { en: "Independence and finite variance. A Cauchy distribution violates it, because its mean and variance do not exist: its sample mean is Cauchy for every n.", zh: "独立且方差有限。柯西分布的均值与方差都不存在，违反此条件：其样本均值对任意 n 都仍是柯西分布。" } },
   ],
   code: [{ title: { en: "Simulating the CLT", zh: "模拟 CLT" }, python: `rng = np.random.default_rng(0)
 n, trials = 10, 5000
