@@ -2,6 +2,12 @@
 
 Work started at `70823e7` on the local branch `codex/refine-cpsc340`. Check the working tree and the active production deployment before releasing changes. The current release uses Vercel directly from the development branch. GitHub `main` may therefore lag the [live site](https://math-in-motion-xi.vercel.app/). A deployment from an older revision of `main` could replace these features. Read `AGENTS.md` and check the installed Next.js guides before editing. The project uses Next App Router with prerendered pages, React client components and local computation. Keep the existing package lock.
 
+## Production release on 2026-12-30
+
+- Source commit `47b3543c1d34c05dabb694d31bbb4722840dd052` on the local branch `codex/refine-cpsc340`. GitHub `main` remained at `70823e7`. Preserve this branch when reconciling the repository with production.
+- Vercel project `yvette5/math-in-motion`. A clean Git archive was built as a staged production deployment and promoted to [math-in-motion-xi.vercel.app](https://math-in-motion-xi.vercel.app/). [Release details](https://vercel.com/yvette5/math-in-motion/4QLJhD9hFD5AwGTEKCzxoFtWccRj). The previous production deployment was `dpl_BFC3FoYcYZ6FTSUGNR9QeMXVYCFh`.
+- The public domain was checked in a clean Chrome session after promotion. All six Foundations links loaded with reconstruction tabs, and all 61 topic badges displayed LIVE. The lecture list contained 33 entries. Tree entropy, the kernel grid, all 12 NumPy downloads, the manifold worker and a Chinese mobile PCA reconstruction flow passed without browser errors.
+
 ## Where to start
 
 1. Open `/machine-learning/path`. The default view retains the six stages and 29 concepts. `?view=lecture&lecture=22` and `?view=practice&set=A5` select one lecture or one training group. Remove the second parameter to see the whole index.
