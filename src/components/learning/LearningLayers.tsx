@@ -1,10 +1,13 @@
 "use client";
+import { useQuery, changeQuery } from "@/components/studio/query";
+import { lessonFor } from "@/data/cpsc340/practice";
+import { Practice } from "./Practice";
 import { useState } from "react";
 import { useT, type L } from "@/i18n";
 import { Tex } from "./Tex";
 import type { LearningContent, QuestionKind } from "./types";
 
-const LAYERS: { id: keyof LearningContent; code: string; name: L }[] = [
+const LAYERS: { id: keyof LearningContent | "reconstruct" | "transfer"; code: string; name: L }[] = [
   { id: "intuition", code: "L1", name: { en: "Intuition", zh: "直觉" } },
   { id: "mechanism", code: "L2", name: { en: "Mechanism", zh: "机制" } },
   { id: "math", code: "L3", name: { en: "Mathematics", zh: "数学" } },
@@ -12,6 +15,10 @@ const LAYERS: { id: keyof LearningContent; code: string; name: L }[] = [
   { id: "experiment", code: "L5", name: { en: "Experiment", zh: "实验" } },
 ];
 
+const extra: typeof LAYERS = [
+  { id: "reconstruct", code: "L6", name: { en: "Reconstruction", zh: "独立重建" } },
+  { id: "transfer", code: "L7", name: { en: "Transfer", zh: "迁移与反例" } },
+];
 const KIND_LABEL: Record<QuestionKind, L> = {
   "what-if": { en: "What happens if…?", zh: "如果……会怎样？" },
   predict: { en: "Predict before running", zh: "运行前先预测" },
@@ -24,19 +31,43 @@ const KIND_LABEL: Record<QuestionKind, L> = {
 export function RichText({ text }: { text: string }) {
   const parts = text.split(/(\$[^$]+\$)/g);
   return (
-    <>
-      {parts.map((p, i) => (p.startsWith("$") && p.endsWith("$") && p.length > 2 ? <Tex key={i} math={p.slice(1, -1)} /> : <span key={i}>{p}</span>))}
-    </>
+    <>{parts.map((p, i) => (p.startsWith("$") && p.endsWith("$") && p.length > 2 ? <Tex key={i} math={p.slice(1, -1)} /> : <span key={i}>{p}</span>))}</>
   );
 }
 
-export function LearningLayers({ content }: { content: LearningContent }) {
-  const t = useT();
-  const [layer, setLayer] = useState<keyof LearningContent>("intuition");
+export function LearningLayers({
+  content,
+  target = "",
+  focused = false,
+  focus = () => {},
+}: {
+  content: LearningContent;
+  target?: string;
+  focused?: boolean;
+  focus?: (v: boolean) => void;
+}) {
+  const t = useT(),
+    query = useQuery();
+  const layers = lessonFor(target) ? [...LAYERS, ...extra] : LAYERS;
+  const layer = layers.find((l) => l.id === query.get("layer") || l.code === query.get("layer")?.toUpperCase())?.id ?? "intuition";
+  const setLayer = (id: string) => {
+    focus(false);
+    changeQuery({ layer: id });
+  };
   return (
     <div>
-      <div role="tablist" aria-label="Learning layers" className="flex flex-wrap gap-x-1 border-b border-line">
-        {LAYERS.map((l) => (
+      <div
+        role="tablist"
+        aria-label={t({ en: "Learning layers", zh: "学习层" })}
+        onKeyDown={(e) => {
+          if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+          const idx = (layers.findIndex((l) => l.id === layer) + (e.key === "ArrowLeft" ? -1 : 1) + layers.length) % layers.length;
+          setLayer(layers[idx].id);
+          (e.currentTarget.children[idx] as HTMLElement).focus();
+        }}
+        className="flex overflow-x-auto whitespace-nowrap gap-x-1 border-b border-line"
+      >
+        {layers.map((l) => (
           <button
             key={l.id}
             role="tab"
@@ -49,7 +80,18 @@ export function LearningLayers({ content }: { content: LearningContent }) {
           </button>
         ))}
       </div>
-      <div role="tabpanel" className="max-w-4xl py-4 text-[14px] leading-relaxed text-ink-dim">
+      <div role="tabpanel" className="overflow-x-auto max-w-4xl py-4 text-[14px] leading-relaxed text-ink-dim">
+        {lessonFor(target) && (
+          <div hidden={layer !== "reconstruct" && layer !== "transfer"}>
+            <Practice
+              key={target}
+              target={target === "classification:logistic" ? "classification:trace" : target}
+              transfer={layer === "transfer"}
+              focused={focused && layer === "reconstruct"}
+              focus={focus}
+            />
+          </div>
+        )}
         {layer === "intuition" && (
           <p className="font-serif text-[19px] leading-snug text-ink">
             <RichText text={t(content.intuition)} />
@@ -83,7 +125,9 @@ export function LearningLayers({ content }: { content: LearningContent }) {
           </div>
         )}
         {layer === "code" && <CodeLayer content={content} />}
-        {layer === "experiment" && <ExperimentLayer content={content} kindLabel={KIND_LABEL} />}
+        <div hidden={layer !== "experiment"}>
+          <ExperimentLayer content={content} kindLabel={KIND_LABEL} />
+        </div>
       </div>
     </div>
   );
@@ -166,7 +210,10 @@ function ExperimentLayer({ content, kindLabel }: { content: LearningContent; kin
             value={notes[i] ?? ""}
             onChange={(e) => setNotes((n) => ({ ...n, [i]: e.target.value }))}
           />
-          <button className="mt-1 text-[12px] text-ink-dim underline decoration-line-strong underline-offset-4 hover:text-gold" onClick={() => setOpen((o) => ({ ...o, [i]: !o[i] }))}>
+          <button
+            className="mt-1 text-[12px] text-ink-dim underline decoration-line-strong underline-offset-4 hover:text-gold"
+            onClick={() => setOpen((o) => ({ ...o, [i]: !o[i] }))}
+          >
             {open[i] ? t({ en: "Hide explanation", zh: "隐藏解释" }) : t({ en: "Run it, then reveal an explanation", zh: "先运行实验，再查看解释" })}
           </button>
           {open[i] && (

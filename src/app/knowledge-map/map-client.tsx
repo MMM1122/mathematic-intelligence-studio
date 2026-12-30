@@ -6,7 +6,7 @@ import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY
 import { useT } from "@/i18n";
 import { CONCEPTS, DOMAIN_LABELS, EDGES, RELATION_LABELS, getConcept, type Domain, type RelationType } from "@/data/knowledge-graph";
 import { conceptImplStatus, edgeSentence, experimentsForConcept, neighbours, type ConceptImplStatus } from "@/data/knowledge-graph/status";
-import { experimentHref } from "@/data/experiment-registry";
+import {conceptHref} from "@/data/cpsc340/curriculum";
 import { useProgress, type ConceptStatus } from "@/stores/progress";
 import { Btn } from "@/components/controls";
 import { ConceptPath } from "@/components/reasoning/ConceptPath";
@@ -333,7 +333,7 @@ export function KnowledgeMap() {
                   {experimentsForConcept(sel.id).map((e) => (
                     <li key={e.id} className="text-[13px]">
                       {e.status === "available" ? (
-                        <Link href={experimentHref(e)} className="text-gold underline decoration-line-strong underline-offset-4">
+                        <Link href={conceptHref(e.id,sel.id)} className="text-gold underline decoration-line-strong underline-offset-4">
                           {t(e.title)} →
                         </Link>
                       ) : (

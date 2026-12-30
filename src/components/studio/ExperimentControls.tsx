@@ -46,6 +46,7 @@ const SPEEDS = [0.25, 0.5, 1, 2, 4];
 export function ExperimentControls(p: ExperimentControlsProps) {
   const t = useT();
   const add = useLibrary((s) => s.add);
+  const [storageError,warn]=useState(false)
   const [saved, setSaved] = useState(false);
   const [recording, setRecording] = useState(false);
   const [canRecord, setCanRecord] = useState(false);
@@ -65,7 +66,9 @@ export function ExperimentControls(p: ExperimentControlsProps) {
     else void el.requestFullscreen?.();
   };
   const save = () => {
-    add({ kind: p.saveKind ?? "experiment", title: `${p.title} — ${new Date().toLocaleString()}`, experimentId: p.experimentId, params: p.getState() });
+    try {add({ kind: p.saveKind ?? "experiment", title: `${p.title} — ${new Date().toLocaleString()}`, experimentId: p.experimentId, params: p.getState() })
+     warn(!localStorage.getItem("mim.library.v1"))
+    } catch {warn(true)}
     setSaved(true);
     setTimeout(() => setSaved(false), 1600);
   };
@@ -166,8 +169,9 @@ export function ExperimentControls(p: ExperimentControlsProps) {
         </Btn>
       )}
       <Btn onClick={save} title={t({ en: "Save experiment to your library", zh: "保存到个人库" })} active={saved}>
-        {saved ? t({ en: "Saved ✓", zh: "已保存 ✓" }) : t({ en: "Save", zh: "保存" })}
+        {saved&&!storageError ? t({ en: "Saved ✓", zh: "已保存 ✓" }) : t({ en: "Save", zh: "保存" })}
       </Btn>
+      {storageError&&<span role="alert" className="text-xs text-danger">{t({en:"Storage unavailable. Export JSON before leaving this session.",zh:"存储不可用，离开前请导出 JSON。"})}</span>}
       {p.canvasRef && (
         <Btn onClick={() => p.canvasRef?.current && exportCanvasPNG(p.canvasRef.current, `${p.experimentId}.png`)} title={t({ en: "Export PNG", zh: "导出 PNG" })}>
           PNG
@@ -194,7 +198,7 @@ export function loadSavedParams<T>(experimentId: string): Partial<T> | undefined
   const id = new URLSearchParams(window.location.search).get("load");
   if (!id) return undefined;
   const item = useLibrary.getState().items.find((i) => i.id === id && i.experimentId === experimentId);
-  return item?.params as Partial<T> | undefined;
+  return item?.params&&typeof item.params==="object"&&!Array.isArray(item.params)?item.params as Partial<T>:undefined;
 }
 
 /** Space toggles playback when focus is not in a form field. */
@@ -205,7 +209,7 @@ export function useSpaceToPlay(toggle: (() => void) | undefined) {
   });
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if (e.code !== "Space") return;
+      if (e.code !== "Space" || !ref.current || (e.target as HTMLElement)?.isContentEditable || document.querySelector("[data-practice-focus]")) return;
       const tag = (e.target as HTMLElement)?.tagName;
       if (["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(tag)) return;
       e.preventDefault();

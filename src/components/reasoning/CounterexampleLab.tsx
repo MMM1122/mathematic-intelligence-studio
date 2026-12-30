@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link"
 import { useState } from "react";
 import { useT, type L } from "@/i18n";
 import { Btn, Note, Segmented, Slider } from "@/components/controls";
@@ -116,6 +117,7 @@ export function CounterexampleLab() {
       <h1 className="font-serif text-[40px] leading-tight text-ink">{t({ en: TITLE, zh: "反例实验室" })}</h1>
       <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink-dim">{t({ en: "Knowing when a statement fails is part of knowing what it says. Each claim below sounds reasonable. Move the parameters until it breaks, then see which assumption it was missing.", zh: "知道命题何时失败，是理解命题的一部分。下面每个说法听起来都合理。调整参数直到它失败，再看缺少了哪个假设。" })}</p>
       <div className="mt-6"><Segmented ariaLabel={t({ en: "Laboratory mode", zh: "实验室模式" })} value={mode} onChange={setMode} options={[{ value: "explore", label: t({ en: "Find the counterexample", zh: "寻找反例" }) }, { value: "break", label: t({ en: "Break the Theorem", zh: "打破定理" }) }]} /></div>
+      <Link className="mt-6 block border-y border-line py-4 font-serif text-xl text-gold" href="/machine-learning/pca?mode=quiet">{t({en:"PCA · Does keeping 99% of variance preserve labels?",zh:"低方差方向 · 保留 99% 方差就能保留标签吗？"})} →</Link>
       {COUNTEREXAMPLES.map((c) => (
         <section key={c.id} id={c.id} className="mt-10 scroll-mt-20 border-t border-line pt-6">
           <h2 className="mb-4 font-serif text-[23px] leading-snug text-ink">{mode === "explore" ? <>“{t(c.claim)}”</> : t({ en: "Theorem", zh: "定理" })}</h2>

@@ -143,7 +143,7 @@ export const optimizersContent: LearningContent = {
   ],
   math: [
     { title: { en: "Update rules", zh: "更新规则" }, tex: "\\text{GD: } w \\leftarrow w - \\eta\\nabla L,\\quad \\text{SGD: } w \\leftarrow w - \\eta\\nabla L_B,\\quad \\text{Newton: } w \\leftarrow w - \\eta(\\nabla^2 L + \\mu I)^{-1}\\nabla L" },
-    { title: { en: "Unbiased stochastic gradient", zh: "无偏随机梯度" }, tex: "\\mathbb{E}_B[\\nabla L_B(w)] = \\nabla L(w)", text: { en: "With a constant step, SGD does not converge exactly: it hovers in a noise ball whose size shrinks with η and grows with gradient variance.", zh: "步长恒定时 SGD 不会精确收敛：它在一个噪声球内徘徊，球的大小随 η 减小而减小，随梯度方差增大而增大。" } },
+    { title: { en: "Unbiased stochastic gradient", zh: "无偏随机梯度" }, tex: "\\mathbb{E}_B[\\nabla L_B(w)] = \\nabla L(w)", text: { en: "Persistent noise at the optimum can prevent exact convergence at fixed η. For losses (w−a)²/2 sharing a, any 0 < η < 2 contracts the error.", zh: "最优点有持续噪声时固定步长可能不收敛。若各损失均为 (w−a)²/2 且共享 a，0 < η < 2 时误差收缩。" } },
     { title: { en: "Projected gradient", zh: "投影梯度" }, tex: "w \\leftarrow \\Pi_{\\mathcal{C}}(w - \\eta\\nabla L),\\qquad \\Pi_{\\|w\\|\\le r}(z) = z\\cdot\\min(1, r/\\|z\\|)" },
   ],
   code: [{ title: { en: "Mini-batch SGD", zh: "小批量 SGD" }, python: `rng = np.random.default_rng(0)

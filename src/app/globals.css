@@ -233,3 +233,13 @@ html[data-study="on"] .site-chrome { display: none; }
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
+
+.studio-workspace[data-practice-focus] {display:block;max-width:56rem}
+.studio-workspace[data-practice-focus] > :is(main,aside) {display:none}
+.studio-workspace .katex-display, .lab-scroll {overflow-x:auto;max-width:100%}
+.lab-table {font: 12px var(--font-mono), monospace; text-align:right; white-space:nowrap; width:100%}
+.lab-table :is(td,th) {padding:.42rem .6rem;border-bottom:1px solid var(--line)}
+.lab-table th {font-weight:400;color:var(--muted)}
+.lab-table tr[aria-selected=true], .lab-table tbody tr:hover {color:var(--gold);background:var(--surface)}
+.lab-table button {min-height:32px;min-width:28px}
+.studio-workspace [role=tab] {min-height:44px}

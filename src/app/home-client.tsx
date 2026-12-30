@@ -110,7 +110,7 @@ export function HomeClient() {
         <div className="grid gap-8 md:grid-cols-3">
           {[
             { h: { en: "Real computation", zh: "真实计算" }, p: { en: "Every animation is produced by the mathematics it depicts — no pre-recorded videos, no predetermined results.", zh: "每个动画都由其所描绘的数学生成——没有预录视频，没有预设结果。" } },
-            { h: { en: "Five learning layers", zh: "五层学习" }, p: { en: "Intuition → mechanism → mathematics → implementation → experiment, in every educational experiment.", zh: "每个教学实验都包含：直觉 → 机制 → 数学 → 实现 → 实验。" } },
+            { h: { en: "Learning layers", zh: "分层学习" }, p: { en: "Follow intuition through mechanisms, mathematics, code and experiments. Selected topics add reconstruction and transfer.", zh: "从直觉出发，理解机制、数学、实现和实验。部分主题还可独立重建与迁移。" } },
             { h: { en: "Yours, locally", zh: "本地属于你" }, p: { en: "No accounts or servers. Saved work lives in your browser and exports as JSON.", zh: "无需账户或服务器。保存的内容存于浏览器，可导出为 JSON。" } },
           ].map((x) => (
             <div key={x.h.en} className="border-t border-line-strong pt-4">

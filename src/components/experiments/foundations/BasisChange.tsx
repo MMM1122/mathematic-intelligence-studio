@@ -52,7 +52,10 @@ export default function BasisChange() {
   const B = fromColumns(p.b1, p.b2);
   const d = det2(B);
   const coords = coordsInBasis(p.b1, p.b2, p.v);
-  const independent = Math.abs(d) > 1e-9;
+  const independent = coords !== null;
+  const zeroSpan = [...p.b1,...p.b2].every(v=>v===0);
+  const direction = Math.hypot(...p.b1) >= Math.hypot(...p.b2) ? p.b1 : p.b2;
+  const distanceToSpan = independent ? 0 : zeroSpan ? Math.hypot(...p.v) : Math.abs(det2(fromColumns(direction,p.v)))/Math.hypot(...direction);
   // animated basis: interpolate from the standard basis to (b1, b2)
   const lerp = (a: V2, b: V2): V2 => [a[0] + (b[0] - a[0]) * morph, a[1] + (b[1] - a[1]) * morph];
   const e1 = lerp([1, 0], p.b1), e2 = lerp([0, 1], p.b2);
@@ -105,7 +108,7 @@ export default function BasisChange() {
       const n = Math.hypot(...dir) || 1;
       polyline(ctx, [vw.toPx((-10 * dir[0]) / n, (-10 * dir[1]) / n), vw.toPx((10 * dir[0]) / n, (10 * dir[1]) / n)], pal.danger, 2, [6, 4]);
     }
-    if (showEq) label(ctx, `det B = ${fmt(d, 4)}   ${independent ? "independent: span = ℝ²" : "dependent: span is a line"}`, [14, 22], pal.ink, 13);
+    if (showEq) label(ctx, `det B = ${fmt(d, 4)}   ${independent ? "span = ℝ²" : zeroSpan ? "span = {0}" : t({en:"span is a line",zh:"张成一条直线"})}`, [14, 22], pal.ink, 13);
   });
 
   const onPointer = (e: React.PointerEvent<HTMLCanvasElement>, type: "down" | "move" | "up") => {
@@ -137,7 +140,7 @@ export default function BasisChange() {
     <Workspace
       meta={meta}
       centerRef={centerRef}
-      center={<canvas ref={ref} className="h-full w-full touch-none" onPointerDown={(e) => onPointer(e, "down")} onPointerMove={(e) => onPointer(e, "move")} onPointerUp={(e) => onPointer(e, "up")} onPointerLeave={() => focus.setHover(null)} role="img" aria-label="Basis vectors b1, b2, the lattice they generate and a vector v. Drag any tip." />}
+      center={<canvas ref={ref} className="h-full w-full touch-none" onPointerDown={(e) => onPointer(e, "down")} onPointerMove={(e) => onPointer(e, "move")} onPointerUp={(e) => onPointer(e, "up")} onPointerLeave={() => focus.setHover(null)} role="img" aria-label={t({en:"Basis vectors b1, b2, the lattice they generate and a vector v. Drag any tip.",zh:"基向量 b₁、b₂ 及其网格与向量 v。可拖动任一箭头。"})} />}
       right={
         <>
           <Section title={t({ en: "Basis (drag the tips)", zh: "基（拖动箭头）" })}>
@@ -165,10 +168,12 @@ export default function BasisChange() {
             {coords ? (
               <div className="text-[13px]"><Tex math={`c = B^{-1}v = \\begin{bmatrix} ${fmt(coords[0], 4)} \\\\ ${fmt(coords[1], 4)} \\end{bmatrix}`} /></div>
             ) : (
-              <Note tone="warn">{t({ en: "b₁ and b₂ are linearly dependent (det B = 0). They span only the dashed line, so most vectors have no coordinates, and those on the line have infinitely many.", zh: "b₁ 与 b₂ 线性相关（det B = 0），只张成虚线，所以大多数向量没有坐标，而线上的向量有无穷多组坐标。" })}</Note>
+              <Note tone="warn">{zeroSpan ? t({en:"Both columns vanish. Only the origin is reachable.",zh:"两列均为零，只能到达原点。"}) : t({ en: "b₁ and b₂ are linearly dependent (det B = 0). They span only the dashed line, so most vectors have no coordinates, and those on the line have infinitely many.", zh: "b₁ 与 b₂ 线性相关（det B = 0），只张成虚线，所以大多数向量没有坐标，而线上的向量有无穷多组坐标。" })}</Note>
             )}
             <Readout rows={[
               ["det B", fmt(d, 5)],
+              ["dim span(B)", independent ? "2" : zeroSpan ? "0" : "1"],
+              ["dist(v, span(B))",fmt(distanceToSpan,4)],
               [t({ en: "independent?", zh: "线性无关？" }), independent ? t({ en: "yes", zh: "是" }) : t({ en: "no", zh: "否" })],
               [t({ en: "check ‖Bc − v‖", zh: "检验 ‖Bc − v‖" }), coords ? fmt(Math.hypot(coords[0] * p.b1[0] + coords[1] * p.b2[0] - p.v[0], coords[0] * p.b1[1] + coords[1] * p.b2[1] - p.v[1]), 2) : "—"],
             ]} />

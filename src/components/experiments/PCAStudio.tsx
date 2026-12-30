@@ -50,9 +50,18 @@ const STAGES = [
 
 export default function PCAStudio() {
   const t = useT();
-  const [p, setP] = useState<Params>(() => ({ ...DEFAULT, ...loadSavedParams<Params>("pca") }));
+  const [saved]=useState(()=>loadSavedParams<Params&{step:number;mode:string}>("pca"))
+  const centering = (saved ? saved.mode : new URLSearchParams(location.search).get("mode")) === "centered-data";
+  const [p, setP] = useState<Params>(() => {
+    const q={...DEFAULT}
+    const keys=["seed","n","spread","ratio","angle","candidate"] as const
+    for(const key of keys)if(Number.isFinite(saved?.[key]))q[key]=saved![key]!
+    q.n=Math.round(Math.max(5,Math.min(200,q.n)))
+    if(Array.isArray(saved?.points)&&saved.points.length>=2&&saved.points.length<=5000&&saved.points.every(r=>Array.isArray(r)&&r.length===2&&r.every(a=>Number.isFinite(a)&&Math.abs(a)<1e8)))q.points=saved.points
+    return q
+  });
   const [pts, setPts] = useState<[number, number][]>(() => p.points ?? generate(p));
-  const [s, setS] = useState(0);
+  const [s, setS] = useState(typeof saved?.step==="number"?Math.max(0,Math.min(6,saved.step)):centering ? 2 : 0);
   const [showGrid, setShowGrid] = useState(true);
   const [showEq, setShowEq] = useState(true);
   const [showTrails, setShowTrails] = useState(true);
@@ -204,7 +213,7 @@ export default function PCAStudio() {
   const regen = (np: Params) => {
     setP(np);
     setPts(generate(np));
-    setS(0);
+    setS(centering ? 2 : 0);
   };
 
   const curve = useMemo(() => {
@@ -216,6 +225,15 @@ export default function PCAStudio() {
   const cov = res?.covariance;
   const right = res && cov && (
     <>
+      {centering && <Section title={t({en:"Translate every point",zh:"平移所有样本"})}>
+        <p className="text-sm text-ink-dim">{t({en:"Track the first row. Subtracting the training mean shifts the origin and preserves pairwise distances.",zh:"跟踪第一行。减去训练集均值后，原点改变，点间距离保持不变。"})}</p>
+        <Readout rows={[
+          ["x₁",pts[0].map(v=>fmt(v)).join(", ")],
+          ["μ",mu.map(v=>fmt(v)).join(", ")],
+          ["x₁ − μ",res.centered[0].map(v=>fmt(v)).join(", ")],
+          [t({en:"Centred mean",zh:"中心化后均值"}),[0,1].map(j=>fmt(res.centered.reduce((sum,row)=>sum+row[j],0)/n)).join(", ")]
+        ]} />
+      </Section>}
       <Section title={t({ en: "Dataset", zh: "数据集" })}>
         <Slider label={t({ en: "Points n", zh: "点数 n" })} value={p.n} min={5} max={200} step={1} onChange={(n2) => regen({ ...p, n: n2 })} />
         <Slider label={t({ en: "Spread", zh: "离散程度" })} value={p.spread} min={0.3} max={3} step={0.05} onChange={(spread) => regen({ ...p, spread })} />
@@ -258,6 +276,7 @@ export default function PCAStudio() {
   return (
     <Workspace
       meta={meta}
+      target={centering ? "pca:centered-data" : "pca"}
       centerRef={centerRef}
       center={
         <canvas
@@ -292,7 +311,7 @@ export default function PCAStudio() {
           toggles={{ grid: [showGrid, setShowGrid], equations: [showEq, setShowEq], trails: [showTrails, setShowTrails] }}
           fullscreenRef={centerRef}
           canvasRef={ref}
-          getState={() => ({ ...p, points: pts, result: res && { mean: res.mean, covariance: res.covariance, eigenvalues: res.eigenvalues, components: res.components, explainedVarianceRatio: res.explainedVarianceRatio } })}
+          getState={() => ({ ...p, ...(centering ? {mode:"centered-data"} : {}), step:s,points: pts, result: res && { mean: res.mean, covariance: res.covariance, eigenvalues: res.eigenvalues, components: res.components, explainedVarianceRatio: res.explainedVarianceRatio } })}
         />
       }
       below={

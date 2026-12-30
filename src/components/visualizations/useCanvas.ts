@@ -92,7 +92,7 @@ export function usePlayback(onSteps: (n: number) => boolean | void, stepsPerSeco
     const loop = (t: number) => {
       const dt = Math.min(0.1, (t - last) / 1000);
       last = t;
-      if (!document.hidden) {
+      if (!document.hidden && !document.querySelector("[data-practice-focus]")) {
         acc += dt * stepsPerSecond * speed;
         const n = Math.min(Math.floor(acc), maxStepsPerFrame);
         acc -= Math.floor(acc);

@@ -1,4 +1,5 @@
 "use client";
+import { changeQuery, useQuery } from "@/components/studio/query";
 import { useMemo, useRef, useState } from "react";
 import { useT } from "@/i18n";
 import { getExperiment } from "@/data/experiment-registry";
@@ -9,7 +10,21 @@ import { Btn, Note, Readout, Section, Segmented, Select, Slider } from "@/compon
 import { LineChart } from "@/components/visualizations/LineChart";
 import { useCanvas, usePlayback } from "@/components/visualizations/useCanvas";
 import { drawGrid, hexToRgb, label, makeView, readPalette, type Palette } from "@/lib/renderers/canvas";
-import { agglomerative, assign, cutTree, inertia, initCentroids, kmeans, leafOrder, makeBlobs, randIndex, update, type InitMethod, type Linkage, type P2 } from "@/lib/ml/clustering";
+import {
+  agglomerative,
+  assign,
+  cutTree,
+  inertia,
+  initCentroids,
+  kmeans,
+  leafOrder,
+  makeBlobs,
+  randIndex,
+  update,
+  type InitMethod,
+  type Linkage,
+  type P2,
+} from "@/lib/ml/clustering";
 import { createRng, randomSeed } from "@/lib/math/random";
 import { fmt } from "@/lib/math/numeric";
 
@@ -42,7 +57,20 @@ interface KState {
 
 export default function Clustering() {
   const t = useT();
-  const [p, setP] = useState<Params>(() => ({ ...DEFAULT, ...loadSavedParams<Params>("clustering") }));
+  const query = useQuery();
+  const [saved] = useState(() => loadSavedParams<Params & { steps: number }>("clustering"));
+  const [params, setP] = useState<Params>(() => ({
+    ...DEFAULT,
+    seed: Number.isInteger(saved?.seed) ? saved!.seed! : 2,
+    n: Number.isInteger(saved?.n) ? Math.max(20, Math.min(400, saved!.n!)) : 150,
+    k: Number.isInteger(saved?.k) ? Math.max(1, Math.min(saved!.k!, 8)) : 4,
+    blobs: Number.isInteger(saved?.blobs) ? Math.max(1, Math.min(saved!.blobs!, 8)) : 4,
+    spread: typeof saved?.spread === "number" ? Math.max(0.05, Math.min(1.2, saved.spread)) : 0.35,
+    init: saved?.init === "kmeans++" ? "kmeans++" : "random-points",
+    linkage: saved?.linkage === "single" || saved?.linkage === "complete" ? saved.linkage : "average",
+  }));
+  const mode = saved ? saved.mode : query.get("mode");
+  const p: Params = { ...params, mode: mode === "hierarchical" ? "hierarchical" : "kmeans" };
   const [showGrid, setShowGrid] = useState(false);
   const [showEq, setShowEq] = useState(true);
   const [showTrails, setShowTrails] = useState(true);
@@ -53,33 +81,44 @@ export default function Clustering() {
     const z = assign(X, C);
     return { C, z, phase: "update", iter: 0, trail: C.map((c) => [c]), history: [inertia(X, z, C)], done: false, empty: [] };
   };
-  const [ks, setKs] = useState<KState>(() => start(p, data.X));
+  const [ks, setKs] = useState<KState>(() => {
+    let s = start(p, data.X);
+    const count = Number.isInteger(saved?.steps) ? Math.min(1000, saved!.steps!) : 0;
+    for (let k = 0; k < count && !s.done; k++) s = advance(s);
+    return s;
+  });
   const [restarts, setRestarts] = useState<{ random: number[]; pp: number[] } | null>(null);
   const setAll = (q: Partial<Params>) => {
+    if (q.mode) changeQuery({ mode: q.mode, load: "" });
     const np = { ...p, ...q };
+    np.n = Math.round(Math.max(20, Math.min(np.n, np.mode === "hierarchical" ? 150 : 400)));
+    np.k = Math.round(Math.max(1, Math.min(8, np.k)));
+    np.blobs = Math.round(Math.max(1, Math.min(8, np.blobs)));
     setP(np);
-    const nd = q.seed !== undefined || q.n !== undefined || q.blobs !== undefined || q.spread !== undefined ? makeBlobs(createRng(np.seed), np.n, np.blobs, np.spread) : data;
+    const nd =
+      q.seed !== undefined || q.n !== undefined || q.blobs !== undefined || q.spread !== undefined
+        ? makeBlobs(createRng(np.seed), np.n, np.blobs, np.spread)
+        : data;
     setKs(start(np, nd.X));
     setRestarts(null);
   };
 
-  const stepK = () => {
-    setKs((s) => {
-      if (s.done) return s;
-      if (s.phase === "update") {
-        const { C, empty } = update(data.X, s.z, s.C);
-        return { ...s, C, empty, phase: "assign", trail: s.trail.map((tr, j) => [...tr, C[j]]), history: [...s.history, inertia(data.X, s.z, C)] };
-      }
-      const z = assign(data.X, s.C);
-      const same = z.every((v, i) => v === s.z[i]);
-      return { ...s, z, phase: "update", iter: s.iter + 1, done: same, history: [...s.history, inertia(data.X, z, s.C)] };
-    });
-  };
+  function advance(s: KState): KState {
+    if (s.done) return s;
+    if (s.phase === "update") {
+      const { C, empty } = update(data.X, s.z, s.C);
+      return { ...s, C, empty, phase: "assign", trail: s.trail.map((tr, j) => [...tr, C[j]]), history: [...s.history, inertia(data.X, s.z, C)] };
+    }
+    const z = assign(data.X, s.C);
+    const same = z.every((v, i) => v === s.z[i]);
+    return { ...s, z, phase: "update", iter: s.iter + 1, done: same, history: [...s.history, inertia(data.X, z, s.C)] };
+  }
+  const stepK = () => setKs(advance);
   const pb = usePlayback(() => {
-    if (ks.done) return false;
+    if (ks.done || p.mode !== "kmeans") return false;
     stepK();
   }, 2);
-  useSpaceToPlay(pb.toggle);
+  useSpaceToPlay(p.mode === "kmeans" ? pb.toggle : undefined);
 
   const merges = useMemo(() => (p.mode === "hierarchical" ? agglomerative(data.X, p.linkage) : []), [p.mode, data, p.linkage]);
   const hz = useMemo(() => (p.mode === "hierarchical" ? cutTree(data.X.length, merges, p.k) : []), [p.mode, merges, data, p.k]);
@@ -157,7 +196,15 @@ export default function Clustering() {
     }
     if (showEq) {
       if (p.mode === "kmeans")
-        label(ctx, ks.done ? `converged after ${ks.iter} assignment steps   f = ${fmt(ks.history[ks.history.length - 1], 5)}` : `next: ${ks.phase === "update" ? "update step (move centres to means)" : "assignment step (nearest centre)"}   f = ${fmt(ks.history[ks.history.length - 1], 5)}`, [14, 22], pal.ink, 13);
+        label(
+          ctx,
+          ks.done
+            ? `converged after ${ks.iter} assignment steps   f = ${fmt(ks.history[ks.history.length - 1], 5)}`
+            : `next: ${ks.phase === "update" ? "update step (move centres to means)" : "assignment step (nearest centre)"}   f = ${fmt(ks.history[ks.history.length - 1], 5)}`,
+          [14, 22],
+          pal.ink,
+          13,
+        );
       else label(ctx, `${p.linkage} linkage, dendrogram cut into k = ${p.k} clusters`, [14, 22], pal.ink, 13);
     }
   });
@@ -205,23 +252,63 @@ export default function Clustering() {
   return (
     <Workspace
       meta={meta}
+      target={"clustering:" + p.mode}
       centerRef={centerRef}
       center={<canvas ref={ref} className="h-full w-full" role="img" aria-label="Clustered points with centres and regions" />}
       right={
         <>
           <Section title={t({ en: "Algorithm", zh: "算法" })}>
-            <Segmented ariaLabel="Algorithm" value={p.mode} options={[{ value: "kmeans", label: "k-means" }, { value: "hierarchical", label: t({ en: "Hierarchical", zh: "层次聚类" }) }]} onChange={(mode) => setAll({ mode })} />
+            <Segmented
+              ariaLabel="Algorithm"
+              value={p.mode}
+              options={[
+                { value: "kmeans", label: "k-means" },
+                { value: "hierarchical", label: t({ en: "Hierarchical", zh: "层次聚类" }) },
+              ]}
+              onChange={(mode) => setAll({ mode })}
+            />
             <Slider label="k" value={p.k} min={1} max={8} step={1} onChange={(k) => setAll({ k })} />
             {p.mode === "kmeans" ? (
-              <Select label={t({ en: "Initialisation", zh: "初始化" })} value={p.init} options={[{ value: "random-points", label: t({ en: "k random data points", zh: "随机选 k 个数据点" }) }, { value: "kmeans++", label: "k-means++" }]} onChange={(init) => setAll({ init })} />
+              <Select
+                label={t({ en: "Initialisation", zh: "初始化" })}
+                value={p.init}
+                options={[
+                  { value: "random-points", label: t({ en: "k random data points", zh: "随机选 k 个数据点" }) },
+                  { value: "kmeans++", label: "k-means++" },
+                ]}
+                onChange={(init) => setAll({ init })}
+              />
             ) : (
-              <Select label={t({ en: "Linkage", zh: "链接" })} value={p.linkage} options={[{ value: "single", label: "single" }, { value: "complete", label: "complete" }, { value: "average", label: "average" }]} onChange={(linkage) => setAll({ linkage })} />
+              <Select
+                label={t({ en: "Linkage", zh: "链接" })}
+                value={p.linkage}
+                options={[
+                  { value: "single", label: "single" },
+                  { value: "complete", label: "complete" },
+                  { value: "average", label: "average" },
+                ]}
+                onChange={(linkage) => setAll({ linkage })}
+              />
             )}
           </Section>
           <Section title={t({ en: "Data", zh: "数据" })}>
-            <Slider label={t({ en: "Points", zh: "点数" })} value={p.n} min={20} max={p.mode === "hierarchical" ? 150 : 400} step={10} onChange={(n) => setAll({ n })} />
+            <Slider
+              label={t({ en: "Points", zh: "点数" })}
+              value={p.n}
+              min={20}
+              max={p.mode === "hierarchical" ? 150 : 400}
+              step={10}
+              onChange={(n) => setAll({ n })}
+            />
             <Slider label={t({ en: "True blobs", zh: "真实团块数" })} value={p.blobs} min={1} max={8} step={1} onChange={(blobs) => setAll({ blobs })} />
-            <Slider label={t({ en: "Spread", zh: "离散度" })} value={p.spread} min={0.05} max={1.2} step={0.01} onChange={(spread) => setAll({ spread })} />
+            <Slider
+              label={t({ en: "Spread", zh: "离散度" })}
+              value={p.spread}
+              min={0.05}
+              max={1.2}
+              step={0.01}
+              onChange={(spread) => setAll({ spread })}
+            />
           </Section>
           <Section title={t({ en: "Numbers", zh: "数值" })}>
             <Readout
@@ -231,8 +318,20 @@ export default function Clustering() {
                 [t({ en: "Rand index vs generating blobs", zh: "与生成团块的 Rand 指数" }), fmt(ri, 4)],
               ]}
             />
-            {ks.empty.length > 0 && p.mode === "kmeans" && <Note tone="warn">{t({ en: `Empty cluster(s): ${ks.empty.join(", ")}. Their centres were left where they were.`, zh: `空簇：${ks.empty.join(", ")}，其中心保持不动。` })}</Note>}
-            <Note>{t({ en: "The Rand index uses the labels that generated the data, which a real clustering problem would not have.", zh: "Rand 指数使用生成数据的标签，而真实聚类问题中没有这些标签。" })}</Note>
+            {ks.empty.length > 0 && p.mode === "kmeans" && (
+              <Note tone="warn">
+                {t({
+                  en: `Empty cluster(s): ${ks.empty.join(", ")}. Their centres were left where they were.`,
+                  zh: `空簇：${ks.empty.join(", ")}，其中心保持不动。`,
+                })}
+              </Note>
+            )}
+            <Note>
+              {t({
+                en: "The Rand index uses the labels that generated the data, which a real clustering problem would not have.",
+                zh: "Rand 指数使用生成数据的标签，而真实聚类问题中没有这些标签。",
+              })}
+            </Note>
           </Section>
           {p.mode === "kmeans" && (
             <Section title={t({ en: "Local optima", zh: "局部最优" })}>
@@ -243,12 +342,20 @@ export default function Clustering() {
                 <Readout
                   rows={[
                     [t({ en: "best objective found", zh: "找到的最优目标" }), fmt(Math.min(...restarts.random, ...restarts.pp), 5)],
-                    [t({ en: "random: runs within 1% of best", zh: "随机：距最优 1% 内的次数" }), restarts.random.filter((v) => v <= 1.01 * Math.min(...restarts.random, ...restarts.pp)).length + " / 50"],
-                    ["k-means++: " + t({ en: "runs within 1% of best", zh: "距最优 1% 内的次数" }), restarts.pp.filter((v) => v <= 1.01 * Math.min(...restarts.random, ...restarts.pp)).length + " / 50"],
+                    [
+                      t({ en: "random: runs within 1% of best", zh: "随机：距最优 1% 内的次数" }),
+                      restarts.random.filter((v) => v <= 1.01 * Math.min(...restarts.random, ...restarts.pp)).length + " / 50",
+                    ],
+                    [
+                      "k-means++: " + t({ en: "runs within 1% of best", zh: "距最优 1% 内的次数" }),
+                      restarts.pp.filter((v) => v <= 1.01 * Math.min(...restarts.random, ...restarts.pp)).length + " / 50",
+                    ],
                   ]}
                 />
               )}
-              {restarts && <Note>{t({ en: "The best value found is not proven to be the global minimum.", zh: "找到的最优值并未被证明是全局最小。" })}</Note>}
+              {restarts && (
+                <Note>{t({ en: "The best value found is not proven to be the global minimum.", zh: "找到的最优值并未被证明是全局最小。" })}</Note>
+              )}
             </Section>
           )}
         </>
@@ -257,22 +364,42 @@ export default function Clustering() {
         <ExperimentControls
           experimentId="clustering"
           title={t(meta.title)}
-          playback={p.mode === "kmeans" ? { ...pb, restart: () => setKs(start(p, data.X)), stepForward: stepK, clock: ks.done ? "converged" : `step ${ks.history.length - 1}` } : undefined}
+          playback={
+            p.mode === "kmeans"
+              ? { ...pb, restart: () => setKs(start(p, data.X)), stepForward: stepK, clock: ks.done ? "converged" : `step ${ks.history.length - 1}` }
+              : undefined
+          }
           onReset={() => setAll(DEFAULT)}
           onRandomize={() => setAll({ seed: randomSeed() })}
           seed={[p.seed, (seed) => setAll({ seed })]}
-          toggles={{ grid: [showGrid, setShowGrid], equations: [showEq, setShowEq], ...(p.mode === "kmeans" ? { trails: [showTrails, setShowTrails] as [boolean, (v: boolean) => void] } : {}) }}
+          toggles={{
+            grid: [showGrid, setShowGrid],
+            equations: [showEq, setShowEq],
+            ...(p.mode === "kmeans" ? { trails: [showTrails, setShowTrails] as [boolean, (v: boolean) => void] } : {}),
+          }}
           fullscreenRef={centerRef}
           canvasRef={ref}
-          getState={() => ({ ...p, labels, objective: p.mode === "kmeans" ? ks.history[ks.history.length - 1] : undefined, restarts })}
+          getState={() => ({
+            ...p,
+            steps: ks.history.length - 1,
+            labels,
+            objective: p.mode === "kmeans" ? ks.history[ks.history.length - 1] : undefined,
+            restarts,
+          })}
         />
       }
       below={
         <div className="grid gap-6 px-4 py-5 lg:grid-cols-2">
           {p.mode === "kmeans" ? (
             <div>
-              <h3 className="mb-2 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">{t({ en: "Objective after each half-step", zh: "每个半步后的目标值" })}</h3>
-              <LineChart ariaLabel="k-means objective per half-step" xLabel={t({ en: "half-step", zh: "半步" })} series={[{ label: "f(z, C)", values: ks.history, color: "gold", points: true }]} />
+              <h3 className="mb-2 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+                {t({ en: "Objective after each half-step", zh: "每个半步后的目标值" })}
+              </h3>
+              <LineChart
+                ariaLabel="k-means objective per half-step"
+                xLabel={t({ en: "half-step", zh: "半步" })}
+                series={[{ label: "f(z, C)", values: ks.history, color: "gold", points: true }]}
+              />
             </div>
           ) : (
             <div className="lg:col-span-2">
@@ -282,7 +409,9 @@ export default function Clustering() {
           )}
           {p.mode === "kmeans" && restarts && (
             <div>
-              <h3 className="mb-2 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">{t({ en: "Final objective of 50 restarts (sorted)", zh: "50 次重启的最终目标（排序）" })}</h3>
+              <h3 className="mb-2 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+                {t({ en: "Final objective of 50 restarts (sorted)", zh: "50 次重启的最终目标（排序）" })}
+              </h3>
               <LineChart
                 ariaLabel="Sorted final objectives for random and k-means++ initialisation"
                 xLabel={t({ en: "run (sorted)", zh: "运行（排序）" })}

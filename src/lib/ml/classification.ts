@@ -43,9 +43,9 @@ export function accuracy(pred: number[], y: number[]): number {
 }
 
 // ---------------- k-NN ----------------
-export function knnPredictProba(train: Dataset2D, k: number, p: [number, number], scale: [number, number] = [1, 1]): number {
+export function knnPredictProba(train: Dataset2D, k: number, p: [number, number], scale: [number, number] = [1, 1],metric="L2"): number {
   const kk = Math.max(1, Math.min(k, train.X.length));
-  const d = train.X.map((q, i) => ({ d: ((q[0] - p[0]) * scale[0]) ** 2 + ((q[1] - p[1]) * scale[1]) ** 2, y: train.y[i] }));
+  const d=train.X.map((q,i)=>{const a=Math.abs((q[0]-p[0])*scale[0]),b=Math.abs((q[1]-p[1])*scale[1]);return {d:metric==="L1"?a+b:metric==="L∞"?Math.max(a,b):a*a+b*b,y:train.y[i]}})
   d.sort((a, b) => a.d - b.d);
   let s = 0;
   for (let i = 0; i < kk; i++) s += d[i].y;
@@ -135,14 +135,15 @@ export function impurity(p: number, kind: Impurity): number {
   return kind === "gini" ? 2 * p * (1 - p) : -(p * Math.log2(p) + (1 - p) * Math.log2(1 - p));
 }
 
-export function fitTree(d: Dataset2D, maxDepth: number, minLeaf: number, kind: Impurity, idx = d.y.map((_, i) => i), depth = 0): TreeNode {
+export function fitTree(d: Dataset2D, maxDepth: number, minLeaf: number, kind: Impurity, idx = d.y.map((_, i) => i), depth = 0, featureRng?:Rng): TreeNode {
   const n = idx.length;
   const pos = idx.reduce((s, i) => s + d.y[i], 0);
   const p = n ? pos / n : 0.5;
   if (depth >= maxDepth || n < 2 * minLeaf || pos === 0 || pos === n) return { leaf: true, p, n };
   const parent = impurity(p, kind);
   let best: { f: 0 | 1; t: number; gain: number } | null = null;
-  for (const f of [0, 1] as const) {
+  const features:(0|1)[]=featureRng?[featureRng.next()<.5?0:1]:[0,1]
+  for (const f of features) {
     const sorted = [...idx].sort((a, b) => d.X[a][f] - d.X[b][f]);
     let lp = 0;
     for (let k = 0; k < n - 1; k++) {
@@ -159,7 +160,7 @@ export function fitTree(d: Dataset2D, maxDepth: number, minLeaf: number, kind: I
   if (!best || best.gain <= 1e-12) return { leaf: true, p, n };
   const L = idx.filter((i) => d.X[i][best!.f] <= best!.t);
   const R = idx.filter((i) => d.X[i][best!.f] > best!.t);
-  return { leaf: false, feature: best.f, threshold: best.t, gain: best.gain, n, p, left: fitTree(d, maxDepth, minLeaf, kind, L, depth + 1), right: fitTree(d, maxDepth, minLeaf, kind, R, depth + 1) };
+  return { leaf: false, feature: best.f, threshold: best.t, gain: best.gain, n, p, left: fitTree(d, maxDepth, minLeaf, kind, L, depth + 1,featureRng), right: fitTree(d, maxDepth, minLeaf, kind, R, depth + 1,featureRng) };
 }
 
 export function treeProba(t: TreeNode, x: [number, number]): number {
